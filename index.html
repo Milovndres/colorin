@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#fff6f9">
+  <title>Colorín</title>
+  <meta name="description" content="Sorteos de coloring, fotos de tus páginas y tu progreso.">
+  <!-- iPhone: instalar como app desde Safari (Compartir → Agregar a pantalla de inicio) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Colorín">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main id="view" class="view" aria-live="polite"></main>
+  <nav id="tabbar" class="tabbar" aria-label="Secciones"></nav>
+  <div id="overlay" class="overlay" aria-modal="true" role="dialog"></div>
+  <div id="sheet-root"></div>
+  <div id="dialog-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="assertive"></div>
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+  <!-- web-bridge.js solo actúa en iPhone / navegador; en la APK de Android lo reemplaza MainActivity.java -->
+  <script src="js/web-bridge.js"></script>
+  <script src="js/chars.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
