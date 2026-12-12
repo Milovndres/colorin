@@ -5,7 +5,7 @@
   'use strict';
   if (window.Android) return;
 
-  const APP_VERSION = '1.1';
+  const APP_VERSION = '1.3';
   const LS_KEY = 'colorin.data';
   const DB_NAME = 'colorin';
   const SAFE_JPG = /^[A-Za-z0-9_-]{1,64}\.jpg$/;
@@ -341,6 +341,13 @@
     },
 
     pickPhotos: (rid, multiple) => {
+      const fixed = isLocal ? localStorage.getItem('colorin.dev.photoUrl') : null;
+      if (fixed) { // pruebas: usar una imagen conocida en vez de abrir la galería
+        emit('pickStart', rid, 1);
+        fetch(fixed, { cache: 'no-store' }).then(r => r.blob()).then(storeImage)
+          .then(id => emit('pick', rid, [id], 0)).catch(() => emit('pick', rid, [], 1));
+        return;
+      }
       const auto = isLocal ? parseInt(localStorage.getItem('colorin.dev.autoPhotos') || '0', 10) : 0;
       if (auto > 0) {
         const n = multiple ? auto : 1;
@@ -368,6 +375,17 @@
         finish(ids, failed);
       });
       input.click();
+    },
+
+    fullUrl: id => {
+      if (fulls.has(id)) return Promise.resolve(fulls.get(id));
+      if (!db) return Promise.resolve(thumbs.get(id) || '');
+      return idbGet('photos', id).then(v => {
+        if (!v) return thumbs.get(id) || '';
+        const u = URL.createObjectURL(asBlob(v));
+        fulls.set(id, u);
+        return u;
+      });
     },
 
     deletePhoto: id => {

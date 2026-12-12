@@ -1,10 +1,10 @@
 /* Colorín (iPhone / navegador): guarda la app en el teléfono para que abra sin internet.
    Los datos y fotos NO pasan por aquí: viven en IndexedDB. Al publicar una versión nueva,
    build.py cambia VERSION y el teléfono descarga los archivos nuevos. */
-const VERSION = 'colorin-1.1-2';
+const VERSION = 'colorin-1.3-4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/web-bridge.js', './js/chars.js', './js/store.js', './js/app.js',
+  './js/web-bridge.js', './js/chars.js', './js/store.js', './js/art.js', './js/app.js', './js/studio.js',
   './fonts/Nunito-Variable.ttf', './fonts/Fredoka-Variable.ttf',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png',
 ];

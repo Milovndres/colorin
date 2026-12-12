@@ -60,6 +60,7 @@
     books: sv('<rect x="4" y="4.5" width="4.5" height="15" rx="1.2"/><rect x="9.8" y="4.5" width="4.5" height="15" rx="1.2"/><path d="m15.8 6.2 3.4-.9 3 13.4-3.4.9z"/>'),
     chart: sv('<path d="M5 20v-7"/><path d="M12 20V5"/><path d="M19 20v-10"/><path d="M3 20h18"/>'),
     gear: sv('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>'),
+    learn: sv('<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-.9-.6-1.3-.6-2.1 0-1 .8-1.7 1.8-1.7h1.7a3.9 3.9 0 0 0 3.9-3.9C20.7 7 16.9 3.5 12 3.5z"/><circle cx="7.6" cy="11.4" r="1.1"/><circle cx="10" cy="7.6" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/>'),
     back: sv('<path d="M15 5l-7 7 7 7"/>'),
     left: sv('<path d="M15 5l-7 7 7 7"/>'),
     right: sv('<path d="M9 5l7 7-7 7"/>'),
@@ -70,7 +71,7 @@
   /* =================== estado de la interfaz =================== */
   const UI = {
     tab: 'home', stack: [], sheet: null, overlay: null, dialog: null, busyOn: false,
-    filters: {}, scrolls: {}, anim: null,
+    filters: {}, scrolls: {}, anim: null, layers: [],
     ob: { step: 0, name: '', count: 3, names: [], pages: [] },
   };
 
@@ -157,6 +158,7 @@
             <div class="wip-actions">
               <button class="round-btn" data-act="addPhoto" ${attrs} aria-label="Subir foto">📷</button>
               <button class="round-btn lav" data-act="finish" ${attrs} aria-label="Marcar terminada">✓</button>
+              <button class="round-btn mint" data-act="stIdeas" ${attrs} aria-label="Ideas de colores">🎨</button>
             </div></div>`;
       }).join('')}</div>`
       : `<div class="card empty">${Chars.bear({ expr: 'sleepy' })}<p>Aún no estás pintando ninguna página.<br><b>¡Sortea una!</b> 🎲</p></div>`;
@@ -243,12 +245,14 @@
 
     let tiles = '';
     for (let n = 1; n <= b.pages; n++) {
-      const r = Store.rec(b, n), st = r ? r.s : 'avail';
+      const r = Store.rec(b, n), st = Store.state(b, n);
       if (f !== 'all' && st !== f) continue;
       const ph = r && r.ph.length ? r.ph[r.ph.length - 1] : null;
-      const ico = st === 'wip' ? '<span class="pg-ico">🖍️</span>' : (st === 'done' && !ph ? '<span class="pg-ico">✓</span>' : '');
-      const img = ph ? `<img src="${esc(Platform.photo(ph.id, true))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : '';
-      tiles += `<button class="pg s-${st}${ph ? ' has-photo' : ''}" data-act="page" data-book="${b.id}" data-n="${n}" aria-label="Página ${n}: ${STATE[st].label}">${img}<span class="pg-n">${n}</span>${ico}</button>`;
+      const bf = !ph && r && r.before ? r.before : null;
+      const ico = st === 'wip' ? '<span class="pg-ico">🖍️</span>' : (st === 'done' && !ph ? '<span class="pg-ico">✓</span>' : (bf ? '<span class="pg-ico">✏️</span>' : ''));
+      const img = ph ? `<img src="${esc(Platform.photo(ph.id, true))}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">`
+        : bf ? `<img class="pg-before" src="${esc(Platform.photo(bf.id, true))}" alt="" loading="lazy" onerror="this.remove()">` : '';
+      tiles += `<button class="pg s-${st}${ph ? ' has-photo' : ''}${bf ? ' has-before' : ''}" data-act="page" data-book="${b.id}" data-n="${n}" aria-label="Página ${n}: ${STATE[st].label}">${img}<span class="pg-n">${n}</span>${ico}</button>`;
     }
     if (!tiles) tiles = `<div class="card empty" style="grid-column:1/-1">${Chars.bunny({ expr: 'wink' })}<p>No hay páginas en este grupo todavía.</p></div>`;
 
@@ -449,7 +453,7 @@
     $('#view').classList.toggle('no-tabbar', !show);
     if (!show) { tb.innerHTML = ''; return; }
     const active = UI.stack.length ? 'books' : UI.tab;
-    tb.innerHTML = [['home', 'Inicio', ICON.home], ['books', 'Libros', ICON.books], ['progress', 'Progreso', ICON.chart], ['settings', 'Ajustes', ICON.gear]]
+    tb.innerHTML = [['home', 'Inicio', ICON.home], ['books', 'Libros', ICON.books], ['learn', 'Aprender', ICON.learn], ['progress', 'Progreso', ICON.chart], ['settings', 'Ajustes', ICON.gear]]
       .map(([k, l, ic]) => `<button class="tab ${active === k ? 'on' : ''}" data-act="tab" data-tab="${k}" aria-label="${l}"><span class="tab-ico">${ic}</span>${l}</button>`).join('');
   }
 
@@ -458,7 +462,7 @@
   }
 
   function canGoBack() {
-    if (UI.busyOn || UI.dialog || UI.sheet || UI.overlay) return true;
+    if (UI.busyOn || UI.dialog || UI.sheet || UI.overlay || UI.layers.length) return true;
     if (needsInstall()) return false;
     if (!Store.settings.onboarded) return UI.ob.step > 0;
     return UI.stack.length > 0 || UI.tab !== 'home';
@@ -470,6 +474,8 @@
     let bottom = Store.settings.onboarded && !needsInstall() ? '#ffffff' : '#fff6f9';
     if (UI.overlay === 'raffle') { top = '#fff0f6'; bottom = '#f3ecff'; }
     if (UI.overlay === 'viewer') { top = '#fdf2f7'; bottom = '#fdf2f7'; }
+    const layer = UI.layers[UI.layers.length - 1];
+    if (layer && layer.bars) { top = layer.bars[0]; bottom = layer.bars[1]; }
     if (UI.sheet) { top = mix(top, '#4a3640', 0.38); bottom = '#ffffff'; }
     if (UI.dialog) { top = mix(top, '#4a3640', 0.38); bottom = mix(bottom, '#4a3640', 0.38); }
     Platform.setBars(top, bottom);
@@ -478,6 +484,8 @@
   window.__onBack = function () {
     if (UI.busyOn) return true;
     if (UI.dialog) { UI.dialog.cancel(); return true; }
+    if (UI.sheet && UI.layers.length) { closeSheet(); return true; }
+    if (UI.layers.length) { UI.layers[UI.layers.length - 1].back(); return true; }
     if (UI.sheet) { closeSheet(); return true; }
     if (UI.overlay === 'viewer') { Viewer.close(); return true; }
     if (UI.overlay === 'raffle') { Raffle.back(); return true; }
@@ -702,6 +710,19 @@
     }
   }
 
+  /* foto del dibujo sin pintar (no marca la página como terminada) */
+  async function beforeFlow(bookId, n, thenIdeas) {
+    const b = Store.book(bookId);
+    if (!b) return;
+    const ids = await pickPhotos(false);
+    if (!ids.length) return;
+    Store.setBefore(b, n, ids[0]);
+    ids.slice(1).forEach(id => Platform.del(id));
+    refreshAll();
+    if (thenIdeas && window.Studio) { closeSheet(true); Studio.openStudio(bookId, n, thenIdeas === true ? 'ideas' : thenIdeas); }
+    else toast('✏️ ¡Foto del dibujo guardada!');
+  }
+
   async function bulkFlow(bookId) {
     const b = Store.book(bookId);
     if (!b) return;
@@ -723,7 +744,7 @@
     const build = () => {
       const b = Store.book(bookId);
       if (!b) return '';
-      const r = Store.rec(b, n), s = r ? r.s : 'avail', photos = r ? r.ph : [];
+      const r = Store.rec(b, n), s = Store.state(b, n), photos = r ? r.ph : [], before = r && r.before ? r.before : null;
       const info = s === 'wip' ? `la empezaste ${rel(r.start || r.t)}` : s === 'done' ? `terminada ${rel(r.t)}` : s === 'skip' ? 'no participa en el sorteo' : 'participa en el sorteo';
       const A = `data-book="${b.id}" data-n="${n}"`;
       let actions = '';
@@ -741,10 +762,22 @@
         actions = `<button class="btn soft block" data-act="setState" data-s="avail" ${A}>↩️ Volver a incluirla en el sorteo</button>`;
       }
       const thumbs = photos.map(p => `<div class="ph"><img src="${esc(Platform.photo(p.id, true))}" alt="Foto de la página ${n}" data-act="viewPhoto" ${A} data-id="${esc(p.id)}" onerror="this.outerHTML='<div class=&quot;missing&quot;>Foto no disponible</div>'"><button class="del" data-act="delPhoto" ${A} data-id="${esc(p.id)}" aria-label="Borrar foto">✕</button></div>`).join('');
+      const beforeHTML = before
+        ? `<div class="ph before"><img src="${esc(Platform.photo(before.id, true))}" alt="Dibujo sin pintar" data-act="stZoomBefore" ${A} onerror="this.outerHTML='<div class=&quot;missing&quot;>Foto no disponible</div>'"><button class="del" data-act="delBefore" ${A} aria-label="Borrar foto del dibujo sin pintar">✕</button></div>`
+        : `<button class="ph add before" data-act="addBefore" ${A}><span class="big">✏️</span>Foto sin pintar</button>`;
+      const art = before
+        ? `<div class="btn-row" style="margin:4px 0 10px"><button class="btn lav" data-act="stIdeas" ${A}>🎨 Ideas de color</button><button class="btn soft" data-act="stGuide" ${A}>💡 Sombras</button></div>
+           ${photos.length ? `<button class="btn soft block" style="margin-bottom:10px" data-act="stCompare" ${A}>↔️ Ver antes y después</button>` : ''}`
+        : '<p class="tiny muted" style="margin:0 2px 12px">✏️ Sube una foto del dibujo <b>sin pintar</b> para ver el antes y después, y para pedir ideas de colores y sombras.</p>';
       return `<div class="sheet-head"><h2>Página ${n}</h2><span class="pill s-${s}">${STATE[s].ico} ${STATE[s].label}</span></div>
-        <p class="muted" style="margin:-6px 0 14px">${esc(b.name)} · ${info}</p>
-        ${s === 'skip' ? '' : `<div class="photos-row">${thumbs}<button class="ph add" data-act="addPhoto" ${A}><span class="big">📷</span>${photos.length ? 'Otra foto' : 'Subir foto'}</button></div>`}
-        ${s !== 'done' && s !== 'skip' ? '<p class="tiny muted" style="margin:-2px 2px 14px">Al subir una foto la página queda <b>terminada</b> y no vuelve a salir en el sorteo.</p>' : ''}
+        <p class="muted" style="margin:-6px 0 12px">${esc(b.name)} · ${info}</p>
+        ${s === 'skip' ? '' : `<div class="ba-grid">
+          <div class="ba-col"><div class="ba-lbl">Antes</div>${beforeHTML}</div>
+          <div class="ba-col grow"><div class="ba-lbl">Después ${photos.length ? '' : '<span>(terminada)</span>'}</div>
+            <div class="photos-row">${thumbs}<button class="ph add" data-act="addPhoto" ${A}><span class="big">📷</span>${photos.length ? 'Otra foto' : 'Subir foto'}</button></div></div>
+        </div>
+        ${s !== 'done' ? '<p class="tiny muted" style="margin:-2px 2px 10px">Al subir una foto en <b>Después</b>, la página queda terminada y no vuelve a salir en el sorteo.</p>' : ''}
+        ${art}`}
         <div class="btn-col">${actions}</div>`;
     };
     openSheet(build(), { animate: true, refresh: () => setSheetContent(build()) });
@@ -994,7 +1027,8 @@
         <div class="r-title">¡A colorear${set.name ? ', ' + esc(set.name) : ''}! 🖍️</div>
         <div class="r-sub">Página <b>${st.page}</b> de <b>${esc(b.name)}</b>.<br>${esc(set.bunny)} y ${esc(set.bear)} quieren ver cómo te queda 💕</div>
         <div class="result-card" style="text-align:left"><div class="lbl">Cuando la termines</div><div style="margin-top:4px">Súbele una foto desde <b>Inicio</b> o desde el libro y quedará guardada en tu biblioteca 📷</div></div>
-        <div class="btn-col"><button class="btn big block" data-act="rGoBook">📖 Ver el libro</button>
+        <div class="btn-col"><button class="btn lav block" data-act="rIdeas">🎨 Ideas de colores y sombras</button>
+        <button class="btn big block" data-act="rGoBook">📖 Ver el libro</button>
         <button class="btn ghost block" data-act="rClose">¡Listo!</button></div>`;
     },
 
@@ -1149,7 +1183,9 @@
       track.innerHTML = this.slide(this.i - 1) + this.slide(this.i) + this.slide(this.i + 1);
       track.style.transform = 'translateX(-100%)';
       const x = this.items[this.i];
-      $('#vMeta').innerHTML = `<b>Página ${x.n}</b><span>${esc(trunc(x.book.name, 26))} · ${this.i + 1} de ${this.items.length}</span>`;
+      const rb = x.book && Store.rec(x.book, x.n);
+      const cmp = rb && rb.before && rb.ph.length ? `<button class="btn small soft" style="margin-top:6px" data-act="stCompare" data-book="${x.book.id}" data-n="${x.n}">↔️ Ver el antes</button>` : '';
+      $('#vMeta').innerHTML = `<b>Página ${x.n}</b><span>${esc(trunc(x.book.name, 26))} · ${this.i + 1} de ${this.items.length}</span>${cmp}`;
     },
 
     go(d) {
@@ -1268,6 +1304,15 @@
     filter(el) { UI.filters[el.dataset.book] = el.dataset.f; render(); },
     page(el) { Sheets.page(el.dataset.book, +el.dataset.n); },
     addPhoto(el) { addPhotoFlow(el.dataset.book, +el.dataset.n); },
+    addBefore(el) { beforeFlow(el.dataset.book, +el.dataset.n, false); },
+    async delBefore(el) {
+      const b = Store.book(el.dataset.book), n = +el.dataset.n;
+      const ok = await ask({ title: '¿Borrar la foto del dibujo sin pintar?', text: 'También se olvidan las ideas de color de esta página.', ok: 'Sí, borrar', danger: true });
+      if (!ok) return;
+      Store.removeBefore(b, n);
+      refreshAll();
+      toast('Foto borrada');
+    },
     finish(el) { finishFlow(el.dataset.book, +el.dataset.n); },
     bulk(el) { bulkFlow(el.dataset.book); },
     flip(el) {
@@ -1434,6 +1479,13 @@
     },
     rRoll() { Raffle.roll(); },
     rYes() { Raffle.confirm(); },
+    rIdeas() {
+      const st = Raffle.st;
+      if (!st) return;
+      const id = st.bookId, n = st.page;
+      Raffle.close();
+      if (window.Studio) Studio.ideasFor(id, n, 'ideas');
+    },
     rGoBook() {
       const id = Raffle.st && Raffle.st.bookId;
       Raffle.close();
@@ -1568,7 +1620,34 @@
     render();
   }
 
-  window.App = { toast, busy, idle, render, UI, Store };
+  /* capas a pantalla completa (estudio de arte), encima del sorteo y del visor */
+  function openLayer(html, opts) {
+    opts = opts || {};
+    const el = document.createElement('div');
+    el.className = 'layer ' + (opts.cls || '');
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    const layer = { el, bars: opts.bars || ['#fff6f9', '#fff6f9'], onClose: opts.onClose || null };
+    layer.back = opts.back || (() => closeLayer(layer));
+    UI.layers.push(layer);
+    sync();
+    return layer;
+  }
+  function closeLayer(layer) {
+    const i = UI.layers.indexOf(layer);
+    if (i < 0) return;
+    UI.layers.splice(i, 1);
+    layer.el.classList.add('out');
+    setTimeout(() => layer.el.remove(), 220);
+    if (layer.onClose) layer.onClose();
+    sync();
+  }
+
+  window.App = {
+    toast, busy, idle, render, UI, Store, Act, Screens, ICON, esc, rel, plural, trunc, sleep, randInt,
+    openSheet, setSheetContent, closeSheet, choose, ask, FX, Viewer, pickPhotos, beforeFlow, refreshAll, sync,
+    openLayer, closeLayer,
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

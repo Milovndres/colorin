@@ -35,6 +35,12 @@
       if (n && n.photoUrl) return n.photoUrl(id, !!thumb);
       return (thumb ? 'thumbs/' : 'photos/') + id + '.jpg';
     },
+    /* foto en calidad completa (en iPhone se carga aparte de la miniatura) */
+    photoFull(id) {
+      const n = N();
+      if (n && n.fullUrl) return n.fullUrl(id);
+      return Promise.resolve(this.photo(id, false));
+    },
     pick(multiple) { return call(rid => N().pickPhotos(rid, !!multiple)); },
     del(id) { try { N().deletePhoto(String(id)); } catch (e) { console.error(e); } },
     exportBackup() { return call(rid => N().exportBackup(rid)); },
@@ -103,8 +109,13 @@
       for (const b of d.books) {
         for (const k of Object.keys(b.p)) {
           const r = b.p[k];
-          if (!r || typeof r !== 'object' || !LIVE[r.s]) { delete b.p[k]; continue; }
+          if (!r || typeof r !== 'object') { delete b.p[k]; continue; }
           r.ph = Array.isArray(r.ph) ? r.ph.filter(x => x && x.id) : [];
+          if (r.before && !r.before.id) delete r.before;
+          if (!LIVE[r.s]) {
+            delete r.s; delete r.t; delete r.start;
+            if (!r.ph.length && !r.before) { delete b.p[k]; continue; }
+          }
         }
       }
       this.d = d;
@@ -124,7 +135,7 @@
     book(id) { return this.d.books.find(b => b.id === id) || null; },
     cover(b) { return COVERS[(b && b.color) % COVERS.length] || COVERS[0]; },
     rec(b, n) { return b.p[String(n)] || null; },
-    state(b, n) { const r = this.rec(b, n); return r ? r.s : 'avail'; },
+    state(b, n) { const r = this.rec(b, n); return r && LIVE[r.s] ? r.s : 'avail'; },
 
     stats(b) {
       let done = 0, wip = 0, skip = 0, photos = 0;
@@ -210,7 +221,10 @@
     },
 
     deleteBook(b) {
-      for (const r of Object.values(b.p)) for (const ph of r.ph) Platform.del(ph.id);
+      for (const r of Object.values(b.p)) {
+        for (const ph of r.ph) Platform.del(ph.id);
+        if (r.before) Platform.del(r.before.id);
+      }
       this.d.books = this.d.books.filter(x => x.id !== b.id);
       this.save();
     },
@@ -230,7 +244,12 @@
       const key = String(n);
       const r = b.p[key];
       if (!s || s === 'avail') {
-        if (r) { for (const ph of r.ph) Platform.del(ph.id); delete b.p[key]; }
+        if (r) {
+          for (const ph of r.ph) Platform.del(ph.id);
+          r.ph = [];
+          delete r.s; delete r.t; delete r.start;
+          if (!r.before) delete b.p[key]; // la foto "antes" (y sus ideas) se conservan
+        }
       } else {
         const rec = r || (b.p[key] = { ph: [] });
         rec.s = s;
@@ -249,6 +268,43 @@
       this.save();
     },
 
+    /* foto del dibujo sin pintar: no cambia el estado de la página */
+    setBefore(b, n, id) {
+      const key = String(n);
+      const rec = b.p[key] || (b.p[key] = { ph: [] });
+      if (rec.before && rec.before.id !== id) Platform.del(rec.before.id);
+      rec.before = { id, t: Date.now(), crop: null };
+      delete rec.idea;
+      this.save();
+    },
+    removeBefore(b, n) {
+      const key = String(n), rec = b.p[key];
+      if (!rec || !rec.before) return;
+      Platform.del(rec.before.id);
+      delete rec.before; delete rec.idea;
+      if (!LIVE[rec.s] && !rec.ph.length) delete b.p[key];
+      this.save();
+    },
+    setCrop(b, n, crop) {
+      const rec = this.rec(b, n);
+      if (!rec || !rec.before) return;
+      rec.before.crop = crop;
+      this.save();
+    },
+    setIdea(b, n, idea) {
+      const rec = this.rec(b, n);
+      if (!rec) return;
+      if (idea) rec.idea = idea; else delete rec.idea;
+      this.save();
+    },
+    beforeList() {
+      const out = [];
+      for (const b of this.d.books) for (const [k, r] of Object.entries(b.p)) {
+        if (r.before && (b.pages == null || +k <= b.pages)) out.push({ book: b, n: +k, rec: r });
+      }
+      return out.sort((a, c) => (c.rec.before.t || 0) - (a.rec.before.t || 0));
+    },
+
     removePhoto(b, n, id) {
       const rec = this.rec(b, n);
       if (!rec) return;
@@ -258,7 +314,10 @@
     },
 
     resetAll() {
-      for (const b of this.d.books) for (const r of Object.values(b.p)) for (const ph of r.ph) Platform.del(ph.id);
+      for (const b of this.d.books) for (const r of Object.values(b.p)) {
+        for (const ph of r.ph) Platform.del(ph.id);
+        if (r.before) Platform.del(r.before.id);
+      }
       const keep = { name: this.d.settings.name, bunny: this.d.settings.bunny, bear: this.d.settings.bear };
       this.d = this.defaults();
       Object.assign(this.d.settings, keep);
