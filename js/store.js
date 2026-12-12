@@ -24,6 +24,7 @@
     if (!resolve) return;
     pending.delete(rid);
     if (event === 'pick') resolve({ ids: Array.isArray(a) ? a : [], failed: b || 0 });
+    else if (event === 'save') resolve({ id: a ? String(a) : null });
     else resolve({ ok: !!a, info: b });
   };
 
@@ -43,6 +44,14 @@
     },
     pick(multiple) { return call(rid => N().pickPhotos(rid, !!multiple)); },
     del(id) { try { N().deletePhoto(String(id)); } catch (e) { console.error(e); } },
+    /* guarda como foto nueva un lienzo ya editado (recortado / enderezado); devuelve { id } */
+    saveEdited(canvas) {
+      return call(rid => {
+        const n = N();
+        if (n.saveCanvas) n.saveCanvas(rid, canvas);                    // iPhone: se guarda directo
+        else n.saveEdited(rid, canvas.toDataURL('image/jpeg', 0.9));   // Android: viaja como texto
+      });
+    },
     exportBackup() { return call(rid => N().exportBackup(rid)); },
     importBackup() { return call(rid => N().importBackup(rid)); },
     /* solo en iPhone/web: abre el menú Compartir con la copia ya preparada (debe llamarse dentro de un toque) */
@@ -70,6 +79,22 @@
   ];
 
   const LIVE = { wip: 1, done: 1, skip: 1 };
+  /* borra una foto y, si estaba editada (recortada), también su original */
+  const delPh = x => { if (!x) return; Platform.del(x.id); if (x.orig && x.orig !== x.id) Platform.del(x.orig); };
+  /* pone la versión editada en lugar de la que había (la original se conserva para poder volver) */
+  function swapIn(x, res) {
+    if (x.orig && x.orig !== x.id && x.id !== res.id) Platform.del(x.id); // la edición anterior ya no sirve
+    x.id = res.id; x.orig = res.orig; x.ed = res.ed;
+    if (x.orig === x.id) { delete x.orig; delete x.ed; }
+    delete x.crop; delete x.rev;
+  }
+  function swapBack(x) {
+    if (!x.orig || x.orig === x.id) return null;
+    Platform.del(x.id);
+    x.id = x.orig;
+    delete x.orig; delete x.ed; delete x.crop; delete x.rev;
+    return x.id;
+  }
 
   /* ---------- almacén ---------- */
   const Store = {
@@ -77,7 +102,7 @@
     COVERS,
 
     defaults() {
-      return { v: 2, createdAt: Date.now(), settings: { name: '', bunny: 'Conejita', bear: 'Osito', onboarded: false }, books: [] };
+      return { v: 2, createdAt: Date.now(), settings: { name: '', bunny: 'Conejita', bear: 'Osito', onboarded: false }, books: [], figs: [], learn: {} };
     },
 
     load() {
@@ -118,6 +143,9 @@
           }
         }
       }
+      // figuras propias para "Luz y sombras" y técnicas ya practicadas
+      d.figs = Array.isArray(d.figs) ? d.figs.filter(x => x && x.id) : [];
+      d.learn = d.learn && typeof d.learn === 'object' && !Array.isArray(d.learn) ? d.learn : {};
       this.d = d;
       return d;
     },
@@ -222,8 +250,8 @@
 
     deleteBook(b) {
       for (const r of Object.values(b.p)) {
-        for (const ph of r.ph) Platform.del(ph.id);
-        if (r.before) Platform.del(r.before.id);
+        for (const ph of r.ph) delPh(ph);
+        delPh(r.before);
       }
       this.d.books = this.d.books.filter(x => x.id !== b.id);
       this.save();
@@ -245,7 +273,7 @@
       const r = b.p[key];
       if (!s || s === 'avail') {
         if (r) {
-          for (const ph of r.ph) Platform.del(ph.id);
+          for (const ph of r.ph) delPh(ph);
           r.ph = [];
           delete r.s; delete r.t; delete r.start;
           if (!r.before) delete b.p[key]; // la foto "antes" (y sus ideas) se conservan
@@ -272,7 +300,7 @@
     setBefore(b, n, id) {
       const key = String(n);
       const rec = b.p[key] || (b.p[key] = { ph: [] });
-      if (rec.before && rec.before.id !== id) Platform.del(rec.before.id);
+      if (rec.before && rec.before.id !== id) delPh(rec.before);
       rec.before = { id, t: Date.now(), crop: null };
       delete rec.idea;
       this.save();
@@ -280,7 +308,7 @@
     removeBefore(b, n) {
       const key = String(n), rec = b.p[key];
       if (!rec || !rec.before) return;
-      Platform.del(rec.before.id);
+      delPh(rec.before);
       delete rec.before; delete rec.idea;
       if (!LIVE[rec.s] && !rec.ph.length) delete b.p[key];
       this.save();
@@ -305,19 +333,105 @@
       return out.sort((a, c) => (c.rec.before.t || 0) - (a.rec.before.t || 0));
     },
 
+    /* qué es el dibujo de una página, con las palabras de la persona (lo usan las frases de la review) */
+    setWhat(b, n, text) {
+      const rec = this.rec(b, n);
+      if (!rec) return;
+      const t = String(text || '').replace(/[«»<>{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (t) rec.what = t; else delete rec.what;
+      this.save();
+    },
+
+    /* foto terminada: su recorte (para la review) y la última nota que obtuvo */
+    setPhotoCrop(b, n, id, crop) {
+      const rec = this.rec(b, n), ph = rec && rec.ph.find(p => p.id === id);
+      if (!ph) return;
+      if (crop) ph.crop = crop; else delete ph.crop;
+      delete ph.rev;
+      this.save();
+    },
+    setPhotoReview(b, n, id, rev) {
+      const rec = this.rec(b, n), ph = rec && rec.ph.find(p => p.id === id);
+      if (!ph) return;
+      ph.rev = rev;
+      this.save();
+    },
+
     removePhoto(b, n, id) {
       const rec = this.rec(b, n);
       if (!rec) return;
+      const gone = rec.ph.find(p => p.id === id);
       rec.ph = rec.ph.filter(p => p.id !== id);
-      Platform.del(id);
+      if (gone) delPh(gone); else Platform.del(id);
+      this.save();
+    },
+
+    /* ---- fotos editadas (recortadas / enderezadas): res = { id, orig, ed } ---- */
+    replacePhoto(b, n, id, res) {
+      const rec = this.rec(b, n), ph = rec && rec.ph.find(p => p.id === id);
+      if (!ph) return;
+      swapIn(ph, res);
+      this.save();
+    },
+    restorePhoto(b, n, id) {
+      const rec = this.rec(b, n), ph = rec && rec.ph.find(p => p.id === id);
+      const back = ph ? swapBack(ph) : null;
+      if (back) this.save();
+      return back;
+    },
+    replaceBefore(b, n, res) {
+      const rec = this.rec(b, n);
+      if (!rec || !rec.before) return;
+      swapIn(rec.before, res);
+      rec.before.crop = null;
+      this.save();
+    },
+    restoreBefore(b, n) {
+      const rec = this.rec(b, n);
+      const back = rec && rec.before ? swapBack(rec.before) : null;
+      if (back) { rec.before.crop = null; this.save(); }
+      return back;
+    },
+    replaceFig(id, res) {
+      const f = this.d.figs.find(x => x.id === id);
+      if (!f) return;
+      swapIn(f, res);
+      this.save();
+    },
+    restoreFig(id) {
+      const f = this.d.figs.find(x => x.id === id);
+      const back = f ? swapBack(f) : null;
+      if (back) this.save();
+      return back;
+    },
+
+    /* ---- figuras propias (fotos) para jugar con la luz ---- */
+    get figs() { return this.d.figs; },
+    addFig(id) {
+      this.d.figs.unshift({ id, t: Date.now() });
+      while (this.d.figs.length > 12) delPh(this.d.figs.pop());
+      this.save();
+    },
+    removeFig(id) {
+      const gone = this.d.figs.find(f => f.id === id);
+      this.d.figs = this.d.figs.filter(f => f.id !== id);
+      if (gone) delPh(gone); else Platform.del(id);
+      this.save();
+    },
+
+    /* ---- técnicas practicadas ---- */
+    lessonDone(id) { return !!this.d.learn[id]; },
+    setLessonDone(id, on) {
+      if (on) this.d.learn[id] = Date.now(); else delete this.d.learn[id];
       this.save();
     },
 
     resetAll() {
       for (const b of this.d.books) for (const r of Object.values(b.p)) {
-        for (const ph of r.ph) Platform.del(ph.id);
-        if (r.before) Platform.del(r.before.id);
+        for (const ph of r.ph) delPh(ph);
+        delPh(r.before);
       }
+      for (const f of this.d.figs) delPh(f);
       const keep = { name: this.d.settings.name, bunny: this.d.settings.bunny, bear: this.d.settings.bear };
       this.d = this.defaults();
       Object.assign(this.d.settings, keep);

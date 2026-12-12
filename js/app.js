@@ -476,7 +476,7 @@
     if (UI.overlay === 'viewer') { top = '#fdf2f7'; bottom = '#fdf2f7'; }
     const layer = UI.layers[UI.layers.length - 1];
     if (layer && layer.bars) { top = layer.bars[0]; bottom = layer.bars[1]; }
-    if (UI.sheet) { top = mix(top, '#4a3640', 0.38); bottom = '#ffffff'; }
+    if (UI.sheet && !(layer && layer.over)) { top = mix(top, '#4a3640', 0.38); bottom = '#ffffff'; }
     if (UI.dialog) { top = mix(top, '#4a3640', 0.38); bottom = mix(bottom, '#4a3640', 0.38); }
     Platform.setBars(top, bottom);
   }
@@ -484,8 +484,9 @@
   window.__onBack = function () {
     if (UI.busyOn) return true;
     if (UI.dialog) { UI.dialog.cancel(); return true; }
-    if (UI.sheet && UI.layers.length) { closeSheet(); return true; }
-    if (UI.layers.length) { UI.layers[UI.layers.length - 1].back(); return true; }
+    const topLayer = UI.layers[UI.layers.length - 1];
+    if (UI.sheet && topLayer && !topLayer.over) { closeSheet(); return true; } // la hoja está encima de la capa
+    if (topLayer) { topLayer.back(); return true; }
     if (UI.sheet) { closeSheet(); return true; }
     if (UI.overlay === 'viewer') { Viewer.close(); return true; }
     if (UI.overlay === 'raffle') { Raffle.back(); return true; }
@@ -685,7 +686,11 @@
       media,
       title: `¡Página ${n} terminada! 🎉`,
       text: `${esc(randInt(2) ? st.bear : st.bunny)} dice: ${msgs[randInt(msgs.length)]} 💕<br><span class="tiny">${esc(b.name)} · ${pctStr(Store.stats(b).pct)} completado</span>`,
-      buttons: [{ label: '¡Gracias! 💖', value: true }],
+      buttons: photoId
+        ? [{ label: '⭐ Ver mi review', value: 'review', run: () => window.Review && Review.start(b.id, n, photoId) },
+          { label: '✂️ Recortar la foto', value: 'crop', cls: 'lav', run: () => window.Editor && Editor.forPhoto(b.id, n, photoId) },
+          { label: '¡Gracias! 💖', value: true, cls: 'soft' }]
+        : [{ label: '¡Gracias! 💖', value: true }],
     });
   }
 
@@ -761,9 +766,9 @@
       } else {
         actions = `<button class="btn soft block" data-act="setState" data-s="avail" ${A}>↩️ Volver a incluirla en el sorteo</button>`;
       }
-      const thumbs = photos.map(p => `<div class="ph"><img src="${esc(Platform.photo(p.id, true))}" alt="Foto de la página ${n}" data-act="viewPhoto" ${A} data-id="${esc(p.id)}" onerror="this.outerHTML='<div class=&quot;missing&quot;>Foto no disponible</div>'"><button class="del" data-act="delPhoto" ${A} data-id="${esc(p.id)}" aria-label="Borrar foto">✕</button></div>`).join('');
+      const thumbs = photos.map(p => `<div class="ph"><img src="${esc(Platform.photo(p.id, true))}" alt="Foto de la página ${n}" data-act="viewPhoto" ${A} data-id="${esc(p.id)}" onerror="this.outerHTML='<div class=&quot;missing&quot;>Foto no disponible</div>'"><button class="del" data-act="delPhoto" ${A} data-id="${esc(p.id)}" aria-label="Borrar foto">✕</button><button class="edit" data-act="edPhoto" ${A} data-id="${esc(p.id)}" aria-label="Recortar foto">✂️</button></div>`).join('');
       const beforeHTML = before
-        ? `<div class="ph before"><img src="${esc(Platform.photo(before.id, true))}" alt="Dibujo sin pintar" data-act="stZoomBefore" ${A} onerror="this.outerHTML='<div class=&quot;missing&quot;>Foto no disponible</div>'"><button class="del" data-act="delBefore" ${A} aria-label="Borrar foto del dibujo sin pintar">✕</button></div>`
+        ? `<div class="ph before"><img src="${esc(Platform.photo(before.id, true))}" alt="Dibujo sin pintar" data-act="stZoomBefore" ${A} onerror="this.outerHTML='<div class=&quot;missing&quot;>Foto no disponible</div>'"><button class="del" data-act="delBefore" ${A} aria-label="Borrar foto del dibujo sin pintar">✕</button><button class="edit" data-act="edBefore" ${A} aria-label="Recortar foto">✂️</button></div>`
         : `<button class="ph add before" data-act="addBefore" ${A}><span class="big">✏️</span>Foto sin pintar</button>`;
       const art = before
         ? `<div class="btn-row" style="margin:4px 0 10px"><button class="btn lav" data-act="stIdeas" ${A}>🎨 Ideas de color</button><button class="btn soft" data-act="stGuide" ${A}>💡 Sombras</button></div>
@@ -777,6 +782,7 @@
             <div class="photos-row">${thumbs}<button class="ph add" data-act="addPhoto" ${A}><span class="big">📷</span>${photos.length ? 'Otra foto' : 'Subir foto'}</button></div></div>
         </div>
         ${s !== 'done' ? '<p class="tiny muted" style="margin:-2px 2px 10px">Al subir una foto en <b>Después</b>, la página queda terminada y no vuelve a salir en el sorteo.</p>' : ''}
+        ${photos.length ? `<button class="btn block rv-cta" style="margin:2px 0 10px" data-act="rvStart" ${A}>⭐ Review de mi coloring</button>` : ''}
         ${art}`}
         <div class="btn-col">${actions}</div>`;
     };
@@ -1090,6 +1096,7 @@
       const st = this.st;
       if (!st || st.rolling) return;
       const b = Store.book(st.bookId);
+      if (!b) { this.close(); return; } // el libro ya no existe
       const all = Store.availablePages(b);
       if (!all.length) { toast('No quedan páginas por sortear 🎉'); return; }
       if (st.page) st.rejected.add(st.page);
@@ -1184,8 +1191,10 @@
       track.style.transform = 'translateX(-100%)';
       const x = this.items[this.i];
       const rb = x.book && Store.rec(x.book, x.n);
-      const cmp = rb && rb.before && rb.ph.length ? `<button class="btn small soft" style="margin-top:6px" data-act="stCompare" data-book="${x.book.id}" data-n="${x.n}">↔️ Ver el antes</button>` : '';
-      $('#vMeta').innerHTML = `<b>Página ${x.n}</b><span>${esc(trunc(x.book.name, 26))} · ${this.i + 1} de ${this.items.length}</span>${cmp}`;
+      const cmp = rb && rb.before && rb.ph.length ? `<button class="btn small soft" data-act="stCompare" data-book="${x.book.id}" data-n="${x.n}">↔️ Ver el antes</button>` : '';
+      const rev = `<button class="btn small lav" data-act="rvStart" data-book="${x.book.id}" data-n="${x.n}" data-id="${esc(x.id)}">⭐ Review</button>`;
+      const cut = `<button class="btn small soft" data-act="edPhoto" data-book="${x.book.id}" data-n="${x.n}" data-id="${esc(x.id)}">✂️ Recortar</button>`;
+      $('#vMeta').innerHTML = `<b>Página ${x.n}</b><span>${esc(trunc(x.book.name, 26))} · ${this.i + 1} de ${this.items.length}</span><div class="v-actions">${rev}${cut}${cmp}</div>`;
     },
 
     go(d) {
@@ -1627,7 +1636,9 @@
     el.className = 'layer ' + (opts.cls || '');
     el.innerHTML = html;
     document.body.appendChild(el);
-    const layer = { el, bars: opts.bars || ['#fff6f9', '#fff6f9'], onClose: opts.onClose || null };
+    // over: la capa va encima de las hojas (por ejemplo, el editor de fotos abierto desde la ficha de una página)
+    const layer = { el, bars: opts.bars || ['#fff6f9', '#fff6f9'], onClose: opts.onClose || null, over: !!opts.over };
+    if (layer.over) el.classList.add('over');
     layer.back = opts.back || (() => closeLayer(layer));
     UI.layers.push(layer);
     sync();

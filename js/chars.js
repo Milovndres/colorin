@@ -1,6 +1,6 @@
-/* Personajes originales de Colorín: la Conejita (ella) y el Osito (él).
-   Dibujados con SVG en estilo kawaii propio: cabezotas redondas, ojitos,
-   cachetes rosados y contorno grueso. */
+/* Personajes originales de Colorín: la Conejita y el Osito (los nombres se pueden cambiar en la app).
+   Dibujados con SVG en estilo kawaii propio: cabezotas redondas, ojitos, cachetes rosados y contorno grueso.
+   Con costume: 'devil' se disfrazan de diablitos tiernos (cuernitos, colita y tridente) para la review de humor. */
 (function () {
   'use strict';
 
@@ -10,6 +10,7 @@
   const BEAR = '#e9b48a';
   const BEAR_IN = '#f9d6b9';
   const MUZZLE = '#fff4e8';
+  const DEVIL = '#ff5f7e';   // disfraz de diablito
 
   const f = n => (Math.round(n * 10) / 10).toString();
   const S = (w = 5) => `stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -33,6 +34,9 @@
       case 'sleepy': return calm(lx) + calm(rx);
       case 'love': return heart(lx, y + 1, 8.5, '#ff4f8b') + heart(rx, y + 1, 8.5, '#ff4f8b');
       case 'sparkle': return open(lx, 1.2) + open(rx, 1.2);
+      case 'smirk': // mirada traviesa: cejitas inclinadas
+        return open(lx) + open(rx) +
+          `<path d="M${f(lx - 10)} ${f(y - 18)} L${f(lx + 8)} ${f(y - 12.5)}" fill="none" ${S(4)}/><path d="M${f(rx - 8)} ${f(y - 12.5)} L${f(rx + 10)} ${f(y - 18)}" fill="none" ${S(4)}/>`;
       default: return `<g class="blink">${open(lx)}${open(rx)}</g>`;
     }
   }
@@ -43,6 +47,10 @@
     }
     if (expr === 'sleepy') {
       return ell(x, y + 1.5, 3.2, 2.6, `fill="none" ${S(3)}`);
+    }
+    if (expr === 'smirk') { // sonrisa de lado con un colmillito
+      return `<path d="M${f(x - 9)} ${f(y + 0.5)} Q${f(x - 1)} ${f(y + 8)} ${f(x + 11)} ${f(y - 3.5)}" fill="none" ${S(3.4)}/>` +
+        `<path d="M${f(x + 1.5)} ${f(y + 4.2)} L${f(x + 4.6)} ${f(y + 10)} L${f(x + 7.2)} ${f(y + 1.6)} Z" fill="#fff" ${S(2.2)}/>`;
     }
     return `<path d="M${f(x - 9)} ${f(y)} Q${f(x - 4.5)} ${f(y + 5.5)} ${f(x)} ${f(y)} Q${f(x + 4.5)} ${f(y + 5.5)} ${f(x + 9)} ${f(y)}" fill="none" ${S(3.4)}/>`;
   }
@@ -63,6 +71,23 @@
       <path d="M38 -7 L54 0 L38 7 Z" fill="#ffe2bd" ${S(4)}/>
       <path d="M48.5 -2.4 L54 0 L48.5 2.4 Z" fill="${color}" ${S(2.5)}/>
     </g>`;
+  }
+
+  /* ---------- disfraz de diablito ---------- */
+  function horn(x, y, dir) { // cuernito redondeado, inclinado hacia afuera
+    return `<g transform="translate(${x} ${y}) rotate(${dir * 16})"><path d="M-10.5 3 Q-10 -15 ${dir * 3} -25 Q9.5 -11 10.5 3 Z" fill="${DEVIL}" ${S(4.4)}/>` +
+      `<path d="M${-dir * 3} -4 Q${-dir * 2.5} -12 ${dir * 1.5} -17" fill="none" stroke="#ffc6d2" stroke-width="3" stroke-linecap="round"/></g>`;
+  }
+  const horns = who => (who === 'bear' ? horn(73, 79, -1) + horn(127, 79, 1) : horn(84, 83, -1) + horn(116, 83, 1));
+  function devilTail() { // colita con punta de flecha, asomando por un lado
+    const d = 'M140 236 Q176 246 178 214 Q179 203 172 198';
+    return `<g class="devil-tail"><path d="${d}" fill="none" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${DEVIL}" stroke-width="5.5" stroke-linecap="round"/>` +
+      `<path d="M172 199 L160 197 L170 182 L181 196 Z" fill="${DEVIL}" ${S(4)}/></g>`;
+  }
+  function trident(x, y, angle) {
+    const p = 'M0 8 L0 -58 M-13 -50 L-13 -66 M0 -52 L0 -72 M13 -50 L13 -66 M-13 -50 Q0 -40 13 -50';
+    return `<g class="trident" transform="translate(${x} ${y}) rotate(${angle})"><path d="${p}" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${p}" fill="none" stroke="${DEVIL}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   }
 
   /* ---------- cabezas (sistema de 200 x 200) ---------- */
@@ -142,6 +167,7 @@
 
   function item(kind, who) {
     if (kind === 'pencil') return pencil(150, 222, -58, who === 'bear' ? '#7cc4ff' : '#ff6f9f');
+    if (kind === 'trident') return trident(154, 238, 14);
     if (kind === 'heart') return heart(100, 214, 19, '#ff6f9f', S(4.5)) + `<path d="M88 205 Q91 200 96 201" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>`;
     if (kind === 'book') {
       return `<g transform="translate(100 214)"><path d="M-30 -14 Q-15 -20 0 -12 Q15 -20 30 -14 L30 16 Q15 10 0 18 Q-15 10 -30 16 Z" fill="#fff" ${S(4.5)}/>
@@ -152,13 +178,15 @@
 
   /* ---------- API pública ---------- */
   function make(who, o = {}) {
-    const opt = Object.assign({ body: false, expr: 'normal', arms: 'down', item: null, cls: '' }, o);
-    const head = who === 'bear' ? bearHead(opt.expr) : bunnyHead(opt.expr, opt);
+    const opt = Object.assign({ body: false, expr: 'normal', arms: 'down', item: null, cls: '', costume: null }, o);
+    const devil = opt.costume === 'devil';
+    if (devil) opt.flower = false; // los cuernitos van en lugar de la flor
+    const head = (who === 'bear' ? bearHead(opt.expr) : bunnyHead(opt.expr, opt)) + (devil ? horns(who) : '');
     const label = who === 'bear' ? 'Osito' : 'Conejita';
     if (!opt.body) {
       return `<svg class="char char-${who} ${opt.cls}" viewBox="0 0 200 196" role="img" aria-label="${label}"><g class="char-head">${head}</g></svg>`;
     }
-    const body = who === 'bear' ? bearBody(opt) : bunnyBody(opt);
+    const body = (devil ? devilTail() : '') + (who === 'bear' ? bearBody(opt) : bunnyBody(opt));
     const extra = who === 'bear' ? bowTie(100, 188) : '';
     const front = (opt.arms === 'hold' ? '' : '') + item(opt.item, who);
     return `<svg class="char char-${who} ${opt.cls}" viewBox="0 0 200 262" role="img" aria-label="${label}">

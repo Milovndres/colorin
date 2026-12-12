@@ -5,7 +5,7 @@
   'use strict';
   if (window.Android) return;
 
-  const APP_VERSION = '1.3';
+  const APP_VERSION = '1.6';
   const LS_KEY = 'colorin.data';
   const DB_NAME = 'colorin';
   const SAFE_JPG = /^[A-Za-z0-9_-]{1,64}\.jpg$/;
@@ -338,6 +338,28 @@
       if (u) return u;
       loadFull(id);
       return thumbs.get(id) || '';
+    },
+
+    /* foto ya editada en la app (recortada / enderezada): se guarda como foto nueva, con su miniatura */
+    saveCanvas: (rid, canvas) => {
+      (async () => {
+        let small = null;
+        try {
+          const fullBlob = await canvasBlob(canvas, 0.9);
+          small = scaledCanvas(canvas, canvas.width, canvas.height, 480);
+          const thumbBlob = await canvasBlob(small, 0.82);
+          const id = newId();
+          await putPhoto(id, fullBlob, thumbBlob);
+          thumbs.set(id, URL.createObjectURL(thumbBlob));
+          fulls.set(id, URL.createObjectURL(fullBlob));
+          emit('save', rid, id, null);
+        } catch (e) {
+          console.error('No se pudo guardar la foto editada', e);
+          emit('save', rid, null, null);
+        } finally {
+          if (small) { small.width = 0; small.height = 0; }
+        }
+      })();
     },
 
     pickPhotos: (rid, multiple) => {

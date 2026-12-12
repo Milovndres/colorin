@@ -92,33 +92,40 @@
   }
 
   /* ================================================================ paletas */
-  const P = (name, colors) => ({ name, colors: colors.map(([hex, n]) => ({ hex, name: n })) });
+  /* Los primeros colores de cada paleta son los principales; el último es el acento (va en zonas chicas).
+     body: tono neutro para el personaje principal (blanco, crema, galleta…), como en los kawaii de verdad. */
+  const P = (name, colors, o) => Object.assign({ name, colors: colors.map(([hex, n]) => ({ hex, name: n })) }, o || {});
+  const CREMA = { hex: '#FFF6E8', name: 'Crema' }, VAINILLA = { hex: '#FFF1DA', name: 'Vainilla clarita' }, ARENA = { hex: '#EAD7BC', name: 'Arena' };
   const PALETTES = {
     clara: [
-      P('Algodón de azúcar', [['#F6B5CE', 'Rosa algodón'], ['#CBB7F0', 'Lila'], ['#A9D6F2', 'Celeste'], ['#B6E5CF', 'Menta'], ['#FDE7A6', 'Vainilla'], ['#FFCBAE', 'Durazno']]),
-      P('Helado de frutas', [['#F4A6B8', 'Frutilla'], ['#FFD29C', 'Mango'], ['#C6E3A5', 'Pistacho'], ['#B9C4F0', 'Arándano'], ['#E2BCE8', 'Uva'], ['#FFF0C4', 'Crema']]),
-      P('Mañana de primavera', [['#B9E3B4', 'Brote'], ['#FFEFA3', 'Pollito'], ['#F9C2D1', 'Cerezo'], ['#BFE1F6', 'Cielo'], ['#D8C6F2', 'Lavanda'], ['#FFD6B8', 'Melón']]),
-      P('Sirenita', [['#A7E3DE', 'Aguamarina'], ['#C5D0F7', 'Perla azul'], ['#F3C0DF', 'Concha'], ['#D9F2C8', 'Alga'], ['#FBE5B4', 'Arena'], ['#D7BDF0', 'Lila marino']]),
+      P('Algodón de azúcar', [['#F6B5CE', 'Rosa algodón'], ['#A9D6F2', 'Celeste'], ['#CBB7F0', 'Lila'], ['#B6E5CF', 'Menta'], ['#FDE7A6', 'Vainilla'], ['#FFCBAE', 'Durazno']], { body: CREMA }),
+      P('Helado de frutas', [['#F4A6B8', 'Frutilla'], ['#FFD29C', 'Mango'], ['#C6E3A5', 'Pistacho'], ['#B9C4F0', 'Arándano'], ['#E2BCE8', 'Uva'], ['#FFF0C4', 'Crema']], { body: CREMA }),
+      P('Mañana de primavera', [['#B9E3B4', 'Brote'], ['#BFE1F6', 'Cielo'], ['#F9C2D1', 'Cerezo'], ['#FFEFA3', 'Pollito'], ['#D8C6F2', 'Lavanda'], ['#FFD6B8', 'Melón']], { body: CREMA }),
+      P('Sirenita', [['#A7E3DE', 'Aguamarina'], ['#C5D0F7', 'Perla azul'], ['#D7BDF0', 'Lila marino'], ['#D9F2C8', 'Alga'], ['#FBE5B4', 'Arena'], ['#F3C0DF', 'Concha']], { body: CREMA }),
+      P('Macarrón', [['#F8C8DC', 'Rosa macarrón'], ['#A8E6CF', 'Menta'], ['#C3B1E1', 'Lavanda'], ['#FFE9B8', 'Mantequilla'], ['#BFE3F5', 'Cielo'], ['#FFAAA5', 'Coral']], { body: CREMA }),
     ],
     media: [
-      P('Jardín vibrante', [['#E8498A', 'Fucsia'], ['#F7913D', 'Naranja'], ['#F5C83B', 'Amarillo sol'], ['#4FB660', 'Verde hoja'], ['#22B0B3', 'Turquesa'], ['#8A5BD0', 'Violeta']]),
-      P('Carnaval', [['#E2445C', 'Rojo cereza'], ['#F58A3A', 'Mandarina'], ['#EFD13A', 'Limón'], ['#2FA66C', 'Esmeralda'], ['#3D6BD6', 'Azul rey'], ['#A04FC4', 'Morado']]),
-      P('Tropical', [['#FF6F61', 'Coral'], ['#FFB347', 'Papaya'], ['#7BC950', 'Lima'], ['#1FB5A8', 'Laguna'], ['#4A90E2', 'Mar'], ['#E05DAF', 'Flamenco']]),
-      P('Dulcería', [['#F25C8F', 'Chicle'], ['#FF9F43', 'Caramelo'], ['#FEDB4C', 'Limonada'], ['#5BC0EB', 'Celeste chicle'], ['#9B5DE5', 'Uva ácida'], ['#57CC99', 'Menta fuerte']]),
+      P('Jardín vibrante', [['#E8498A', 'Fucsia'], ['#22B0B3', 'Turquesa'], ['#F5C83B', 'Amarillo sol'], ['#4FB660', 'Verde hoja'], ['#8A5BD0', 'Violeta'], ['#F7913D', 'Naranja']], { body: VAINILLA }),
+      P('Carnaval', [['#3D6BD6', 'Azul rey'], ['#F58A3A', 'Mandarina'], ['#EFD13A', 'Limón'], ['#2FA66C', 'Esmeralda'], ['#A04FC4', 'Morado'], ['#E2445C', 'Rojo cereza']], { body: VAINILLA }),
+      P('Tropical', [['#FF6F61', 'Coral'], ['#1FB5A8', 'Laguna'], ['#FFB347', 'Papaya'], ['#7BC950', 'Lima'], ['#4A90E2', 'Mar'], ['#E05DAF', 'Flamenco']], { body: VAINILLA }),
+      P('Dulcería', [['#F25C8F', 'Chicle'], ['#5BC0EB', 'Celeste chicle'], ['#FEDB4C', 'Limonada'], ['#57CC99', 'Menta fuerte'], ['#9B5DE5', 'Uva ácida'], ['#FF9F43', 'Caramelo']], { body: VAINILLA }),
+      P('Gomitas', [['#FF77B7', 'Chicle rosado'], ['#7AE7C7', 'Menta dulce'], ['#FFD36E', 'Miel'], ['#6C9BFF', 'Arándano'], ['#C78BFA', 'Uva'], ['#FF8A5B', 'Durazno fuerte']], { body: VAINILLA }),
     ],
     profunda: [
-      P('Atardecer mágico', [['#7A3368', 'Ciruela'], ['#B23A5F', 'Frambuesa'], ['#D2642A', 'Naranja quemado'], ['#D9A33A', 'Dorado'], ['#34478A', 'Azul noche'], ['#2F6B4F', 'Verde bosque']]),
-      P('Bosque encantado', [['#557540', 'Musgo'], ['#2C5A4C', 'Pino'], ['#8A3B2E', 'Caoba'], ['#C79A2E', 'Mostaza'], ['#5E3469', 'Berenjena'], ['#23576B', 'Petróleo']]),
-      P('Noche estrellada', [['#26366B', 'Medianoche'], ['#40408F', 'Índigo'], ['#63408C', 'Violeta oscuro'], ['#1F7A86', 'Turquesa profundo'], ['#C9A23C', 'Oro'], ['#8E2F59', 'Vino']]),
-      P('Otoño acogedor', [['#7A3B2E', 'Canela'], ['#B5532A', 'Óxido'], ['#D08C2E', 'Ámbar'], ['#6B7A2E', 'Oliva'], ['#4A3B5C', 'Uva madura'], ['#A63D40', 'Granate']]),
+      P('Café con leche', [['#C99A6B', 'Caramelo'], ['#E3A999', 'Rosa viejo'], ['#9CAF88', 'Salvia'], ['#E3C36A', 'Miel'], ['#8FA8C8', 'Azul lavado'], ['#B5654A', 'Terracota']], { body: { hex: '#EBD3B5', name: 'Café con leche' }, cozy: true }),
+      P('Tarde acogedora', [['#D98E73', 'Durazno tostado'], ['#A7B58A', 'Verde té'], ['#E0B45C', 'Mostaza suave'], ['#B98BA9', 'Malva'], ['#7FA3A8', 'Eucalipto'], ['#C0584F', 'Frutilla madura']], { body: { hex: '#F0DCC0', name: 'Galleta' }, cozy: true }),
+      P('Atardecer mágico', [['#7A3368', 'Ciruela'], ['#34478A', 'Azul noche'], ['#D2642A', 'Naranja quemado'], ['#D9A33A', 'Dorado'], ['#2F6B4F', 'Verde bosque'], ['#B23A5F', 'Frambuesa']], { body: ARENA }),
+      P('Bosque encantado', [['#557540', 'Musgo'], ['#2C5A4C', 'Pino'], ['#C79A2E', 'Mostaza'], ['#5E3469', 'Berenjena'], ['#23576B', 'Petróleo'], ['#8A3B2E', 'Caoba']], { body: ARENA }),
+      P('Noche estrellada', [['#26366B', 'Medianoche'], ['#40408F', 'Índigo'], ['#63408C', 'Violeta oscuro'], ['#1F7A86', 'Turquesa profundo'], ['#C9A23C', 'Oro'], ['#8E2F59', 'Vino']], { body: ARENA }),
+      P('Otoño acogedor', [['#B5532A', 'Óxido'], ['#6B7A2E', 'Oliva'], ['#D08C2E', 'Ámbar'], ['#7A3B2E', 'Canela'], ['#4A3B5C', 'Uva madura'], ['#A63D40', 'Granate']], { body: ARENA }),
     ],
   };
   /* tone: tono de la medialuna de sombra (0-32); cel: qué tan de lado debe estar la forma para sombrearse;
      cast: sombras que una forma deja sobre otra (dentro del dibujo) y sobre el fondo (sticker) */
   const STYLES = {
-    clara: { key: 'clara', label: 'Luminosidad clara', shadowL: 0.3, lightL: 0.45, shadowHue: 0.34, hueTarget: KAWAII_HUE, tone: 17, celLo: 0.1, celHi: 0.36, castIn: 0.26, castOut: 0.4, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.82, grain: 0.045, bgL: 0.955, bgC: 0.35 },
-    media: { key: 'media', label: 'Luminosidad media', shadowL: 0.32, lightL: 0.45, shadowHue: 0.3, hueTarget: KAWAII_HUE, tone: 14, celLo: 0.1, celHi: 0.36, castIn: 0.3, castOut: 0.46, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.76, grain: 0.045, bgL: 0.93, bgC: 0.45 },
-    profunda: { key: 'profunda', label: 'Luminosidad profunda', shadowL: 0.34, lightL: 0.5, shadowHue: 0.26, hueTarget: KAWAII_HUE, tone: 11, celLo: 0.1, celHi: 0.36, castIn: 0.34, castOut: 0.52, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.66, grain: 0.04, bgL: 0.86, bgC: 0.5, bgDark: true },
+    clara: { key: 'clara', label: 'Luminosidad clara', shadowL: 0.3, lightL: 0.45, shadowHue: 0.34, hueTarget: KAWAII_HUE, tone: 17, celLo: 0.14, celHi: 0.4, castIn: 0.26, castOut: 0.4, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.82, grain: 0.045, bgL: 0.955, bgC: 0.35, halo: 0.62, tint: 0.5 },
+    media: { key: 'media', label: 'Luminosidad media', shadowL: 0.32, lightL: 0.45, shadowHue: 0.3, hueTarget: KAWAII_HUE, tone: 14, celLo: 0.14, celHi: 0.4, castIn: 0.3, castOut: 0.46, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.76, grain: 0.045, bgL: 0.93, bgC: 0.45, halo: 0.58, tint: 1 },
+    profunda: { key: 'profunda', label: 'Luminosidad profunda', shadowL: 0.34, lightL: 0.5, shadowHue: 0.26, hueTarget: KAWAII_HUE, tone: 11, celLo: 0.14, celHi: 0.4, castIn: 0.34, castOut: 0.52, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.66, grain: 0.04, bgL: 0.86, bgC: 0.5, bgDark: true, halo: 0.55, tint: 0.85 },
   };
   const SCENE = { shadowL: 0.3, lightL: 0.45, shadowHue: 0.32, hueTarget: KAWAII_HUE, tone: 14, celLo: 0.1, celHi: 0.36, castIn: 0.3, hlLo: 0.968, hlHi: 0.99, hlAlpha: 0.86 };
   const REAL = { shadowL: 0.3, lightL: 0.5, shadowHue: 0.25, hueTarget: COOL };
@@ -420,6 +427,8 @@
       }
       if (!changed) break;
     }
+    // cuántos detalles lleva adentro cada forma (2 o más: probablemente una carita)
+    for (let l = 1; l <= count; l++) if (regions[l].feature) { const hst = regions[root(l)]; hst.nFeat = (hst.nFeat || 0) + 1; }
     // líneas "de adentro" (todas las zonas que tocan son de la misma forma): boca, ojos rellenos, contornos de calcomanías
     const compHost = new Int32Array(lineCount + 1);
     for (let cc = 1; cc <= lineCount; cc++) {
@@ -432,7 +441,7 @@
         const rm = root(m);
         if (!host) host = rm; else if (host !== rm) { ok = false; break; }
       }
-      if (ok && host) compHost[cc] = host;
+      if (ok && host) { compHost[cc] = host; if (lines.sizes[cc] >= 6) regions[host].nFeat = (regions[host].nFeat || 0) + 1; }
     }
     // zonas diminutas (brillitos de los ojos) heredan la forma que las contiene
     const tinyHost = new Int32Array(count + 1);
@@ -622,13 +631,16 @@
       if (!r || r.kind !== 'region') return;
       if (isBg(l)) { att[l] = 0.12; return; }
       att[l] = clamp(1.15 - (r.area / an.drawArea) * 2.5, 0.45, 1);
+      if ((r.nFeat || 0) >= 2) att[l] *= 0.68; // una carita: la sombra va más suave todavía
       hl[l] = r.area > an.N * 0.0008 ? 1 : 0;
     });
     return { att, hl };
   }
 
   /* ================================================================ colores para cada zona */
-  function assignColors(an, pal, rng) {
+  /* o.bodyIndex: color neutro para el personaje principal (o -1 para pintarlo con un color de la paleta) */
+  function assignColors(an, pal, rng, o) {
+    const bodyIndex = o && o.bodyIndex >= 0 ? o.bodyIndex : -1;
     const { regions, neighbors, w, h, drawArea } = an;
     let cx = 0, cy = 0;
     for (const r of regions) if (r && r.kind === 'region') { cx += r.cx * r.area; cy += r.cy * r.area; }
@@ -705,6 +717,11 @@
     });
     const accentOf = new Int32Array(regions.length).fill(-1);
     live.forEach(r => { const G = cand.get(find(r.id)); if (G >= 0) accentOf[r.id] = G; });
+    // el protagonista: el grupo de formas grandes con más superficie
+    const grpArea = new Float64Array(regions.length);
+    live.forEach(r => { grpArea[find(r.id)] += r.area; });
+    let hero = -1;
+    live.forEach(r => { const g = find(r.id); if (bigRoot[g] && grpArea[g] >= drawArea * 0.1 && (hero < 0 || grpArea[g] > grpArea[hero])) hero = g; });
     // zonas parecidas (misma distancia al centro, tamaño y forma) forman una "familia" del mismo color:
     // así los dibujos simétricos (mandalas, flores, caritas) quedan parejos
     const fam = new Map();
@@ -713,6 +730,7 @@
       let key;
       if (isBg(r)) key = 'bg';
       else if (accentOf[r.id] >= 0) key = 'acc' + accentOf[r.id];
+      else if (find(r.id) === hero) key = 'hero';
       else if (members[find(r.id)] > 1) key = 'u' + find(r.id);
       else {
         const ring = Math.round(Math.hypot(r.cx - cx, r.cy - cy) / maxR * rings);
@@ -721,8 +739,8 @@
         key = ring * 1000 + size * 10 + shape;
       }
       let f = fam.get(key);
-      if (!f) { f = { key, regions: [], area: 0, color: -1 }; fam.set(key, f); }
-      f.regions.push(r); f.area += r.area;
+      if (!f) { f = { key, regions: [], area: 0, color: -1, maxA: 0 }; fam.set(key, f); }
+      f.regions.push(r); f.area += r.area; if (r.area > f.maxA) f.maxA = r.area;
       r.fam = f;
     }
     const fams = Array.from(fam.values()).sort((a, b) => b.area - a.area);
@@ -743,6 +761,7 @@
     let first = true;
     fams.forEach(f => {
       if (f.key === 'bg') { f.color = 'bg'; return; }
+      if (f.key === 'hero' && bodyIndex >= 0) { f.color = bodyIndex; return; }
       if (typeof f.key === 'string' && f.key.startsWith('acc')) {
         const host = regions[+f.key.slice(3)].fam, hostC = host ? host.color : -1;
         let best = 0, bs = -1e9;
@@ -765,6 +784,7 @@
         const bigF = f.area > drawArea * 0.06, small = f.area / f.regions.length < drawArea * 0.004;
         if (bigF && c < 3) score += 0.8;
         if (small && c >= 3) score += 0.7;
+        if (c === nC - 1) score += bigF ? -3 : small ? 0.5 : -0.6; // el acento: solo en zonas chicas
         if (first && c === start) score += 1;
         if (score > bestScore) { bestScore = score; best = c; }
       }
@@ -773,38 +793,48 @@
       used[best] += f.area;
     });
     const colorOf = new Int16Array(regions.length).fill(-1), famOf = new Int32Array(regions.length).fill(-1);
+    const tintOf = new Uint8Array(regions.length); // 0 normal · 1 y 2: más suavecito (zonas grandes)
     fams.forEach((f, idx) => { f.idx = idx; });
     regions.forEach((r, l) => {
       if (!r || r.kind !== 'region') return;
       colorOf[l] = r.fam.color === 'bg' ? nC : r.fam.color;
+      const m = (r.fam.key === 'hero' || (typeof r.fam.key === 'string' && r.fam.key[0] === 'u') ? r.fam.area : r.fam.maxA) / drawArea;
+      tintOf[l] = m > 0.13 ? 2 : m > 0.05 ? 1 : 0;
       // al tocar para cambiar de color: los detalles cambian con su pareja (las dos orejitas), no con todos los detalles
       famOf[l] = accentOf[l] >= 0 ? fams.length + find(l) : r.fam.idx;
     });
-    return { colorOf, famOf };
+    return { colorOf, famOf, tintOf };
   }
 
   function bgColor(pal, st) {
-    let best = pal.colors[0].hex, bl = st.bgDark ? 2 : -1;
+    const dark = st.bgDark && !pal.cozy;
+    let best = pal.colors[0].hex, bl = dark ? 2 : -1;
     pal.colors.forEach(c => {
       const L = rgb2lab(hex2rgb(c.hex))[0];
-      if (st.bgDark ? L < bl : L > bl) { bl = L; best = c.hex; }
+      if (dark ? L < bl : L > bl) { bl = L; best = c.hex; }
     });
     const lab = rgb2lab(hex2rgb(best));
-    return toHex(lab2rgb([st.bgL, lab[1] * st.bgC, lab[2] * st.bgC]));
+    return toHex(lab2rgb([pal.cozy ? 0.93 : st.bgL, lab[1] * st.bgC, lab[2] * st.bgC]));
+  }
+  /* el mismo color, pero más clarito y suave (como pintado con poca presión): para las zonas grandes */
+  function tintHex(hex, t) {
+    const lab = rgb2lab(hex2rgb(hex));
+    return toHex(lab2rgb([lab[0] + (0.95 - lab[0]) * t, lab[1] * (1 - 0.5 * t), lab[2] * (1 - 0.5 * t)]));
   }
 
   const PAPER = [255, 253, 248], INK = [58, 44, 52], DROP = [184, 164, 218];
 
   /* pintura kawaii: color base plano + medialuna de sombra pastel + brillito blanco */
-  function paint(an, sh, colorOf, luts, st, bgIndex, out) {
-    const { N, near, ink, grain, regions } = an;
+  function paint(an, idea, out) {
+    const { N, near, ink, grain, regions, dist, R } = an;
+    const { sh, colorOf, luts, st, bgIndex, tintOf, tints, nC, halo } = idea;
     const { att, hl: hlOK } = zoneWeights(an, l => colorOf[l] === bgIndex);
     const d = out.data, B = MID * 3, Tn = st.tone * 3;
     for (let i = 0, j = 0; i < N; i++, j += 4) {
       const l = near[i], reg = regions[l], ci = colorOf[l];
       let r, g, b;
       if (ci >= 0 && reg && reg.kind === 'region') {
-        const lut = luts[ci];
+        const lut = ci < nC && tintOf[l] ? tints[tintOf[l] - 1][ci] : luts[ci];
         let s = smooth(st.celLo, st.celHi, -sh.form[i]) * att[l] + sh.cast[i] * st.castIn;
         if (s > 1) s = 1;
         r = lut[B] + (lut[Tn] - lut[B]) * s;
@@ -817,8 +847,11 @@
         const gr = grain[i] * st.grain * 128;
         r += gr; g += gr; b += gr;
       } else if (!reg || reg.kind === 'margin') {
+        // fondo: un halo de color muy suave que se desvanece al alejarse del dibujo + la sombrita de "sticker"
+        const hq = halo ? st.halo * (1 - smooth(R * 0.5, R * 3.6, dist[i])) : 0;
+        r = PAPER[0] + (halo ? (halo[0] - PAPER[0]) * hq : 0); g = PAPER[1] + (halo ? (halo[1] - PAPER[1]) * hq : 0); b = PAPER[2] + (halo ? (halo[2] - PAPER[2]) * hq : 0);
         const q = sh.cast[i] * st.castOut;
-        r = PAPER[0] + (DROP[0] - PAPER[0]) * q; g = PAPER[1] + (DROP[1] - PAPER[1]) * q; b = PAPER[2] + (DROP[2] - PAPER[2]) * q;
+        r += (DROP[0] - r) * q; g += (DROP[1] - g) * q; b += (DROP[2] - b) * q;
       } else { // zonas diminutas (brillitos de los ojos): papel limpio
         r = PAPER[0]; g = PAPER[1]; b = PAPER[2];
       }
@@ -841,21 +874,20 @@
   }
 
   /* ================================================================ 3 ideas */
+  /* cada tanda ("Otras 3 ideas") avanza una paleta en cada luminosidad, en el orden en que están escritas */
   function pickPalettes(seed) {
-    const rng = mulberry32(seed * 977 + 13);
     return ['clara', 'media', 'profunda'].map(k => {
       const list = PALETTES[k];
-      return { style: STYLES[k], pal: list[(seed + Math.floor(rng() * list.length)) % list.length] };
+      return { style: STYLES[k], pal: list[(((seed - 1) % list.length) + list.length) % list.length] };
     });
   }
 
   function swatchesOf(an, idea) {
     const usage = new Float64Array(idea.luts.length);
     an.regions.forEach((r, l) => { if (r && r.kind === 'region' && idea.colorOf[l] >= 0) usage[idea.colorOf[l]] += r.area; });
-    const list = idea.pal.colors.map((c, i) => ({ hex: c.hex, name: c.name, use: usage[i] / an.drawArea }));
-    list.push({ hex: WHITE_HEX, name: 'Blanco (sin pintar)', use: usage[idea.bgIndex + 1] / an.drawArea });
-    return list.filter(x => x.use > 0.002).sort((x, y) => y.use - x.use)
-      .map(x => ({ hex: x.hex, name: x.name, use: x.use, shadow: shadeHex(x.hex, idea.st, idea.st.tone) }));
+    return idea.brushes.map(x => ({ c: x.c, hex: x.hex, name: x.name, use: usage[x.c] / an.drawArea }))
+      .filter(x => x.use > 0.002).sort((x, y) => y.use - x.use)
+      .map(x => ({ c: x.c, hex: x.hex, name: x.name, use: x.use, shadow: shadeHex(x.hex, idea.st, idea.st.tone) }));
   }
 
   async function ideas(an, seed, ang, elev, edits) {
@@ -865,7 +897,10 @@
     for (let n = 0; n < picks.length; n++) {
       const { style, pal } = picks[n];
       const rng = mulberry32(seed * 1000 + n * 77 + 5);
-      const { colorOf, famOf } = assignColors(an, pal, rng);
+      const nC = pal.colors.length, bgIndex = nC, whiteIndex = nC + 1, bodyIndex = nC + 2;
+      // el personaje principal va en un tono neutro (crema, galleta…) en una idea sí y otra no, para variar
+      const neutralBody = !!pal.body && (pal.cozy || (style.key === 'media' ? seed % 2 === 1 : seed % 2 === 0));
+      const { colorOf, famOf, tintOf } = assignColors(an, pal, rng, { bodyIndex: neutralBody ? bodyIndex : -1 });
       const auto = colorOf.slice();
       const fix = edits && edits[n];
       if (fix) Object.keys(fix).forEach(l => { if (colorOf[+l] >= 0) colorOf[+l] = fix[l]; });
@@ -873,8 +908,15 @@
       const bgHex = bgColor(pal, style);
       luts.push(shadeLut(hex2rgb(bgHex), style));
       luts.push(shadeLut(hex2rgb(WHITE_HEX), style)); // "blanco": para dejar sin pintar dientes, ojitos, nieve...
-      const idea = { name: pal.name, style: style.label, styleKey: style.key, pal, st: style, luts, colorOf, auto, famOf, bgIndex: luts.length - 2, bg: bgHex, sh };
-      idea.canvas = toCanvas(an, img => paint(an, sh, colorOf, luts, style, idea.bgIndex, img));
+      const body = pal.body || { hex: '#FFF6E8', name: 'Crema' };
+      luts.push(shadeLut(hex2rgb(body.hex), style));
+      const tints = [0.22, 0.42].map(t => pal.colors.map(c => shadeLut(hex2rgb(tintHex(c.hex, t * style.tint)), style)));
+      const haloLab = rgb2lab(hex2rgb(pal.colors[1].hex));
+      const halo = lab2rgb([0.945, haloLab[1] * 0.42, haloLab[2] * 0.42]).map(v => v * 255);
+      const brushes = pal.colors.map((c, i) => ({ c: i, hex: c.hex, name: c.name }))
+        .concat([{ c: bodyIndex, hex: body.hex, name: body.name }, { c: whiteIndex, hex: WHITE_HEX, name: 'Blanco (sin pintar)' }]);
+      const idea = { name: pal.name, style: style.label, styleKey: style.key, pal, st: style, luts, tints, tintOf, nC, colorOf, auto, famOf, bgIndex, whiteIndex, bodyIndex, bg: bgHex, halo, brushes, sh };
+      idea.canvas = toCanvas(an, img => paint(an, idea, img));
       idea.swatches = swatchesOf(an, idea);
       out.push(idea);
       await frame();
@@ -889,11 +931,12 @@
     const l = an.near[y * an.w + x], r = an.regions[l];
     return r && r.kind === 'region' ? l : 0;
   }
-  /* cambia el color de una zona y de su "familia" (el personaje completo, los pétalos iguales...)
-     al siguiente de la paleta; devuelve las zonas que cambiaron */
-  function recolor(an, idea, l) {
+  /* cambia el color de una zona y de su "familia" (el personaje completo, los pétalos iguales...):
+     al color "to" (el pincel elegido) o, si no se indica, al siguiente de la paleta. Devuelve las zonas que cambiaron */
+  function recolor(an, idea, l, to) {
     if (!l || idea.colorOf[l] < 0) return [];
-    const next = (idea.colorOf[l] + 1) % idea.luts.length, f = idea.famOf[l], changed = [];
+    const next = to != null && to >= 0 && to < idea.luts.length ? to : (idea.colorOf[l] + 1) % idea.luts.length, f = idea.famOf[l], changed = [];
+    if (to != null && idea.colorOf[l] === next) return [];
     for (let m = 1; m < idea.colorOf.length; m++) {
       if (m === l || (f >= 0 && idea.famOf[m] === f)) { idea.colorOf[m] = next; changed.push(m); }
     }
@@ -903,7 +946,7 @@
   function repaint(an, idea) {
     const g = idea.canvas.getContext('2d');
     const img = g.createImageData(an.w, an.h);
-    paint(an, idea.sh, idea.colorOf, idea.luts, idea.st, idea.bgIndex, img);
+    paint(an, idea, img);
     g.putImageData(img, 0, 0);
     idea.swatches = swatchesOf(an, idea);
   }
@@ -1011,7 +1054,7 @@
 
   function castEllipse(g, cx, groundY, r, L, kawaii) {
     if (L[1] <= 0.06) return null; // luz desde abajo: no hay sombra en el suelo
-    const off = clamp(-L[0] / L[1] * r * 0.95, -r * 3, r * 3);
+    const off = clamp(-L[0] / L[1] * r * 0.95 * castLen(Math.asin(L[2]) / DEG), -r * 3, r * 3);
     const rx = r * 0.85 + Math.abs(off) * 0.55, ry = r * 0.2;
     const x = cx + off * 0.6;
     g.save(); g.translate(x, groundY); g.scale(1, ry / rx);
@@ -1156,7 +1199,7 @@
     const B = [[base[0], base[1]], [base[0] + dx, base[1] - dy], [base[0], base[1] - 2 * dy], [base[0] - dx, base[1] - dy]];
     const T = B.map(p => [p[0], p[1] - hgt]);
     if (L[1] > 0.06) {
-      const off = clamp(-L[0] / L[1] * hgt * 0.9, -s * 3, s * 3);
+      const off = clamp(-L[0] / L[1] * hgt * 0.9 * castLen(elev), -s * 3, s * 3);
       const S = T.map(p => [p[0] + off, p[1] + hgt]);
       const hull = convexHull(B.concat(S));
       g.save(); g.globalAlpha = zones ? 0.5 : 0.38; poly(g, hull, '#5c4678'); g.restore();
@@ -1182,7 +1225,7 @@
     const r = Math.min(W * 0.17, groundY * 0.25), hgt = r * 2.3, cx = W / 2, ey = r * 0.32;
     const by = groundY - ey - 2, ty = by - hgt;
     if (L[1] > 0.06) {
-      const off = clamp(-L[0] / L[1] * hgt * 0.9, -r * 4, r * 4);
+      const off = clamp(-L[0] / L[1] * hgt * 0.9 * castLen(elev), -r * 4, r * 4);
       g.save(); g.globalAlpha = zones ? 0.5 : 0.36; g.fillStyle = '#5c4678';
       g.beginPath(); g.ellipse(cx, by, r, ey, 0, 0, Math.PI * 2); g.fill();
       g.beginPath(); g.ellipse(cx + off, by, r, ey, 0, 0, Math.PI * 2); g.fill();
@@ -1223,10 +1266,31 @@
       <path d="M${cx - 6 * k} ${cy + 8 * k} Q${cx} ${cy + 13 * k} ${cx + 6 * k} ${cy + 8 * k}" fill="none" stroke="#4a3640" stroke-width="${3 * k}" stroke-linecap="round"/>
       <ellipse cx="${cx - 29 * k}" cy="${cy + 9 * k}" rx="${7 * k}" ry="${4.5 * k}" fill="#ff8fb3" opacity=".65"/><ellipse cx="${cx + 29 * k}" cy="${cy + 9 * k}" rx="${7 * k}" ry="${4.5 * k}" fill="#ff8fb3" opacity=".65"/>`;
   }
+  const OUT = 'stroke="#4a3640" stroke-width="6" stroke-linejoin="round"';
+  const petals = (() => {
+    let p = '';
+    for (let i = 0; i < 5; i++) {
+      const a = (-90 + i * 72) * DEG;
+      p += `<circle cx="${(100 + Math.cos(a) * 46).toFixed(1)}" cy="${(100 + Math.sin(a) * 46).toFixed(1)}" r="31" fill="#FFB3CF" ${OUT}/>`;
+    }
+    return p;
+  })();
   const SHAPE_SVG = {
-    heart: `<path d="M100 172 C 34 128 14 92 30 60 C 46 30 84 30 100 58 C 116 30 154 30 170 60 C 186 92 166 128 100 172 Z" fill="#FF9EC4" stroke="#4a3640" stroke-width="6" stroke-linejoin="round"/>${face(100, 98, 1)}`,
+    heart: `<path d="M100 172 C 34 128 14 92 30 60 C 46 30 84 30 100 58 C 116 30 154 30 170 60 C 186 92 166 128 100 172 Z" fill="#FF9EC4" ${OUT}/>${face(100, 98, 1)}`,
     star: `<path d="M100 20 L123 70 L178 76 L136 114 L148 170 L100 142 L52 170 L64 114 L22 76 L77 70 Z" fill="#FFE07A" stroke="#4a3640" stroke-width="7" stroke-linejoin="round"/>${face(100, 104, 0.85)}`,
-    cloud: `<path d="M56 150 C 22 150 18 108 46 100 C 42 66 84 54 100 78 C 110 50 156 54 158 90 C 188 90 194 150 150 150 Z" fill="#CFE8FF" stroke="#4a3640" stroke-width="6" stroke-linejoin="round"/>${face(104, 118, 0.85)}`,
+    cloud: `<path d="M56 150 C 22 150 18 108 46 100 C 42 66 84 54 100 78 C 110 50 156 54 158 90 C 188 90 194 150 150 150 Z" fill="#CFE8FF" ${OUT}/>${face(104, 118, 0.85)}`,
+    drop: `<path d="M100 20 C 126 62 160 92 160 124 A 60 60 0 1 1 40 124 C 40 92 74 62 100 20 Z" fill="#A9DDF7" ${OUT}/>${face(100, 128, 0.95)}`,
+    mushroom: `<path d="M74 108 C 66 150 70 178 100 178 C 130 178 134 150 126 108 Z" fill="#FFF1DC" ${OUT}/>
+      <path d="M24 108 C 24 44 176 44 176 108 C 176 124 24 124 24 108 Z" fill="#FF9EB8" ${OUT}/>
+      <circle cx="64" cy="86" r="11" fill="#fff"/><circle cx="104" cy="72" r="14" fill="#fff"/><circle cx="142" cy="92" r="9" fill="#fff"/>${face(100, 146, 0.6)}`,
+    cupcake: `<path d="M56 112 L68 174 Q100 184 132 174 L144 112 Z" fill="#C9B2F5" ${OUT}/>
+      <path d="M44 114 C 26 106 34 80 56 82 C 52 56 86 44 100 62 C 114 44 148 56 144 82 C 166 80 174 106 156 114 C 130 124 70 124 44 114 Z" fill="#FFD3E4" ${OUT}/>
+      <circle cx="100" cy="44" r="13" fill="#FF7F9E" stroke="#4a3640" stroke-width="5"/>${face(100, 147, 0.6)}`,
+    ghost: `<path d="M44 174 L44 96 C 44 22 156 22 156 96 L156 174 L134 156 L112 174 L100 160 L88 174 L66 156 Z" fill="#F3EEFF" ${OUT}/>${face(100, 98, 0.95)}`,
+    cat: `<path d="M38 92 L34 30 L80 56 C 92 52 108 52 120 56 L166 30 L162 92 C 176 136 150 174 100 174 C 50 174 24 136 38 92 Z" fill="#FFD9A8" ${OUT}/>
+      <path d="M47 50 L68 62 L50 76 Z" fill="#FFB3C7"/><path d="M153 50 L132 62 L150 76 Z" fill="#FFB3C7"/>
+      <path d="M30 118 L8 112 M30 130 L10 134 M170 118 L192 112 M170 130 L190 134" fill="none" stroke="#4a3640" stroke-width="4" stroke-linecap="round"/>${face(100, 116, 1)}`,
+    flower: `${petals}<circle cx="100" cy="100" r="34" fill="#FFE07A" ${OUT}/>${face(100, 98, 0.62)}`,
   };
   const rasterCache = {};
   async function rasterAnalysis(key) {
@@ -1269,27 +1333,466 @@
       d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = a;
     }
   }
-  function drawRaster(sc, an, key, ang, elev, zones) {
+  /* silueta de una figura (alfa) y su caja: sirve para dibujar su sombra en el suelo */
+  function figureMask(an) {
+    if (an.maskCv) return;
+    const { w, h, N, near, regions } = an;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'), img = g.createImageData(w, h), d = img.data;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let i = 0, j = 3; i < N; i++, j += 4) {
+      const reg = regions[near[i]];
+      if (!reg || reg.kind === 'margin') continue;
+      d[j] = 255;
+      const x = i % w, y = (i - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    g.putImageData(img, 0, 0);
+    an.maskCv = cv;
+    an.figBox = x1 >= x0 ? [x0, y0, x1 + 1 - x0, y1 + 1 - y0] : [0, 0, w, h];
+  }
+  /* cuánto se alarga la sombra del suelo: con la luz bajita es larga; con la luz alta, cortita */
+  function castLen(elev) { return 1.3 - 0.7 * clamp(((elev == null ? 42 : elev) - 12) / 66, 0, 1); }
+  /* sombra en el suelo con la forma de la figura: su silueta "acostada" hacia el lado contrario de la luz.
+     mask: lienzo con la silueta; src: [x, y, ancho, alto] de la figura dentro de mask;
+     (x0, y0, wid, hgt): dónde está dibujada la figura en la escena. Devuelve el centro de la sombra. */
+  function castShape(sc, mask, src, x0, y0, wid, hgt, L, kawaii, elev) {
+    if (L[1] <= 0.06) return null; // luz desde abajo: no cae sombra al suelo
+    const { g } = sc;
+    const kLen = castLen(elev);
+    const shear = clamp(-L[0] / L[1], -2.4, 2.4) * kLen, flat = 0.13 + 0.09 * kLen;
+    const pad = 6, ext = Math.abs(shear) * hgt, SS = 4; // SS: se dibuja 4 veces más alta y luego se promedia (sin "escalones")
+    const sw = Math.ceil(wid + ext) + pad * 2, shh = Math.ceil(hgt * flat) + pad * 2;
+    let off = document.createElement('canvas');
+    off.width = sw; off.height = shh * SS;
+    let o = off.getContext('2d');
+    const bx = pad + (shear < 0 ? ext : 0);
+    // (u, v) de la figura → sombra: se corre "shear" por cada píxel de altura y se aplasta hacia abajo
+    o.setTransform(1, 0, -shear, -flat * SS, bx + shear * hgt, (pad + flat * hgt) * SS);
+    o.imageSmoothingEnabled = true;
+    o.drawImage(mask, src[0], src[1], src[2], src[3], 0, 0, wid, hgt);
+    for (let k = SS; k > 1; k >>= 1) { // a la mitad de alto cada vez: promedia de a 2 filas
+      const half = document.createElement('canvas');
+      half.width = sw; half.height = shh * (k >> 1);
+      const hg = half.getContext('2d');
+      hg.imageSmoothingEnabled = true;
+      hg.drawImage(off, 0, 0, sw, half.height);
+      off = half; o = hg;
+    }
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    o.globalCompositeOperation = 'source-in';
+    const col = kawaii ? '150,120,205' : '92,70,120';
+    const grd = o.createLinearGradient(0, pad, 0, shh - pad);
+    grd.addColorStop(0, `rgba(${col},${kawaii ? 0.5 : 0.62})`); grd.addColorStop(1, `rgba(${col},${kawaii ? 0.2 : 0.26})`);
+    o.fillStyle = grd; o.fillRect(0, 0, sw, shh);
+    // bordes suaves sin filtros: se achica y se vuelve a agrandar
+    const q = 3, small = document.createElement('canvas');
+    small.width = Math.ceil(sw / q); small.height = Math.ceil(shh / q);
+    const sg = small.getContext('2d');
+    sg.imageSmoothingEnabled = true;
+    sg.drawImage(off, 0, 0, small.width, small.height);
+    g.save();
+    g.imageSmoothingEnabled = true;
+    g.drawImage(small, x0 - bx, y0 + hgt - pad, small.width * q, small.height * q);
+    g.restore();
+    return [x0 + wid / 2 + shear * hgt * 0.45, y0 + hgt + flat * hgt * 0.5];
+  }
+  /* dónde poner una figura en la escena, apoyada en el suelo */
+  function placeFigure(sc, fw, fh, tall) {
+    const { W, groundY } = sc;
+    let hgt = groundY * (tall ? 0.8 : 0.62), wid = hgt * fw / fh;
+    const maxW = W * 0.5;
+    if (wid > maxW) { hgt *= maxW / wid; wid = maxW; }
+    return { x0: W / 2 - wid / 2, y0: groundY - hgt + 3, wid, hgt };
+  }
+  function figureLabels(sc, P, L, cast, kawaii) {
     const { g, W, groundY } = sc;
+    const l2 = Math.hypot(L[0], L[1]) || 1, ux = L[0] / l2, uy = -L[1] / l2, side = ux > 0 ? -1 : 1;
+    const cx = P.x0 + P.wid / 2, cy = P.y0 + P.hgt / 2, rr = Math.min(P.wid, P.hgt) * 0.36;
+    label(g, kawaii ? 'Medialuna de sombra' : 'Sombra propia', cx - ux * rr, cy - uy * rr, clamp(cx - ux * rr + side * 62, 74, W - 74), cy - uy * rr + (uy > 0 ? -26 : 26));
+    label(g, 'Luz', cx + ux * rr * 0.8, cy + uy * rr * 0.8, clamp(cx + ux * rr * 0.8 - side * 56, 30, W - 30), cy + uy * rr * 0.8 - 8);
+    if (cast) label(g, kawaii ? 'Sombra en el suelo' : 'Sombra proyectada', cast[0], cast[1], clamp(cast[0], 70, W - 70), Math.min(sc.H - 14, groundY + 44));
+  }
+  function drawRaster(sc, an, key, ang, elev, zones) {
+    const { g } = sc;
     const L = vec(ang, elev);
-    const isChar = key === 'bunny' || key === 'bear';
-    const hgt = groundY * (isChar ? 0.86 : 0.7), wid = hgt * an.w / an.h, x0 = W / 2 - wid / 2;
-    const y0 = groundY - hgt + (isChar ? 4 : hgt * 0.13);
-    castEllipse(g, W / 2, groundY, wid * (isChar ? 0.32 : 0.34), L, true);
+    figureMask(an);
+    const [bx, by, bw, bh] = an.figBox;
+    const P = placeFigure(sc, bw, bh, key === 'bunny' || key === 'bear');
+    const cast = castShape(sc, an.maskCv, an.figBox, P.x0, P.y0, P.wid, P.hgt, L, true, elev);
     const sh = shading(an, ang, elev);
     const cv = toCanvas(an, img => paintOver(an, sh, zones, img));
-    g.drawImage(cv, x0, y0, wid, hgt);
+    g.drawImage(cv, bx, by, bw, bh, P.x0, P.y0, P.wid, P.hgt);
+    if (zones && cast) label(g, 'Sombra en el suelo', cast[0], cast[1], clamp(cast[0], 70, sc.W - 70), Math.min(sc.H - 14, sc.groundY + 44));
   }
 
-  async function scene(canvas, shape, ang, elev, zones, color, style) {
+  /* ---------------- más cuerpos realistas ---------------- */
+  /* cuerpo redondeado cualquiera: o.normal(x, y) da la dirección de la superficie en ese punto (o null si es aire);
+     x hacia la derecha, y hacia arriba, medidos desde el centro */
+  function drawRound(sc, color, ang, elev, zones, o) {
+    const { g, W, groundY } = sc;
+    const L = vec(ang, elev), lut = shadeLut(hex2rgb(color), REAL);
+    const Hh = [L[0], L[1], L[2] + 1], hn = Math.hypot(Hh[0], Hh[1], Hh[2]);
+    Hh[0] /= hn; Hh[1] /= hn; Hh[2] /= hn;
+    const cx = W / 2, cy = groundY - o.below;
+    let cast = null;
+    if (L[1] > 0.06) {
+      const kLen = castLen(elev), off = clamp(-L[0] / L[1] * o.castH * 0.9 * kLen, -o.rx * 3.2, o.rx * 3.2);
+      const rx = o.castR * 0.85 + Math.abs(off) * 0.5, ry = o.castR * (o.thin ? 0.1 : 0.2), x = cx + off * 0.6;
+      g.save(); g.translate(x, groundY); g.scale(1, ry / rx);
+      const grd = g.createRadialGradient(-off * 0.35, 0, o.castR * 0.15, 0, 0, rx);
+      grd.addColorStop(0, 'rgba(92,70,120,.62)'); grd.addColorStop(0.7, 'rgba(92,70,120,.3)'); grd.addColorStop(1, 'rgba(92,70,120,0)');
+      g.fillStyle = grd; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+      cast = [x, groundY + ry * 0.2];
+    }
+    const sw = Math.ceil(o.rx * 2 * sc.dpr) + 2, shh = Math.ceil((o.up + o.below) * sc.dpr) + 2;
+    const tmp = document.createElement('canvas');
+    tmp.width = sw; tmp.height = shh;
+    const tg = tmp.getContext('2d'), img = tg.createImageData(sw, shh), d = img.data;
+    for (let py = 0; py < shh; py++) {
+      for (let px = 0; px < sw; px++) {
+        const x = px / sc.dpr - o.rx, y = o.up - py / sc.dpr;
+        const n = o.normal(x, y);
+        if (!n) continue;
+        const dif = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
+        const spec = Math.pow(Math.max(0, n[0] * Hh[0] + n[1] * Hh[1] + n[2] * Hh[2]), 38);
+        const refl = Math.max(0, -n[1]) * Math.max(0, -dif) * 0.9;
+        let lvl;
+        if (zones) lvl = spec > 0.55 ? ZONE.brillo : dif > 0.6 ? ZONE.luz : dif > 0.15 ? ZONE.medio : (refl > 0.12 ? ZONE.reflejo : ZONE.propia);
+        else { const v = dif > 0 ? 0.15 + 0.85 * dif : 0.15 + dif * 0.5 + refl * 0.35; lvl = clamp(MID + (v - 0.55) * 60 + spec * 30, 1, 63); }
+        const k = (lvl | 0) * 3, j = (py * sw + px) * 4;
+        d[j] = lut[k]; d[j + 1] = lut[k + 1]; d[j + 2] = lut[k + 2]; d[j + 3] = 255 * clamp((n[3] == null ? 1 : n[3]), 0, 1);
+      }
+    }
+    tg.putImageData(img, 0, 0);
+    g.drawImage(tmp, cx - o.rx, cy - o.up, sw / sc.dpr, shh / sc.dpr);
+    g.save(); g.strokeStyle = 'rgba(74,54,64,.5)'; g.lineWidth = 1.5; o.outline(g, cx, cy); g.restore();
+    if (zones) {
+      const l2 = Math.hypot(L[0], L[1]) || 1, ux = L[0] / l2, uy = -L[1] / l2, side = ux > 0 ? -1 : 1;
+      const R = o.labelR;
+      const lp = [cx + ux * R * 0.5, cy + uy * R * 0.5 - o.labelDy];
+      label(g, 'Luz', lp[0], lp[1], lp[0] - side * 60, lp[1] - 16);
+      const cp = [cx - ux * R * 0.5, cy - uy * R * 0.5 - o.labelDy];
+      label(g, 'Sombra propia', cp[0], cp[1], cp[0] + side * 58, cp[1] - 24);
+      const rp = [cx - ux * R * 0.9, cy - uy * R * 0.9 - o.labelDy];
+      label(g, 'Luz reflejada', rp[0], rp[1], rp[0] + side * 48, rp[1] + 22);
+      if (cast) label(g, 'Sombra proyectada', cast[0], cast[1], clamp(cast[0], 70, W - 70), groundY + 30);
+    }
+  }
+  function drawEgg(sc, color, ang, elev, zones) {
+    const a = Math.min(sc.W * 0.17, sc.groundY * 0.28), bT = a * 1.45, bB = a * 1.0;
+    drawRound(sc, color, ang, elev, zones, {
+      rx: a + 1, up: bT + 1, below: bB, castR: a, castH: bT + bB, labelR: a, labelDy: (bT - bB) / 2,
+      normal(x, y) {
+        const b = y >= 0 ? bT : bB, rr = (x * x) / (a * a) + (y * y) / (b * b);
+        if (rr > 1) return null;
+        const z = Math.sqrt(1 - rr), nx = x / (a * a), ny = y / (b * b), nz = z / a, m = Math.hypot(nx, ny, nz) || 1;
+        return [nx / m, ny / m, nz / m, (1 - rr) * a * 2.2];
+      },
+      outline(g, cx, cy) {
+        g.beginPath(); g.ellipse(cx, cy, a, bT, 0, Math.PI, 0); g.ellipse(cx, cy, a, bB, 0, 0, Math.PI); g.closePath(); g.stroke();
+      },
+    });
+  }
+  function drawTorus(sc, color, ang, elev, zones) {
+    const R = Math.min(sc.W * 0.21, sc.groundY * 0.37), rt = R * 0.34, Rm = R - rt;
+    drawRound(sc, color, ang, elev, zones, {
+      rx: R + 1, up: R + 1, below: R, castR: R * 0.95, castH: R * 2, labelR: Rm * 1.25, labelDy: 0, thin: true,
+      normal(x, y) {
+        const rho = Math.hypot(x, y) || 1e-6, dq = rho - Rm;
+        if (Math.abs(dq) > rt) return null;
+        const z = Math.sqrt(rt * rt - dq * dq);
+        return [x / rho * dq / rt, y / rho * dq / rt, z / rt, (rt - Math.abs(dq)) * 1.6];
+      },
+      outline(g, cx, cy) {
+        g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(cx, cy, Rm - rt, 0, Math.PI * 2); g.stroke();
+      },
+    });
+  }
+  function drawCone(sc, color, ang, elev, zones) {
+    const { g, W, groundY } = sc;
+    const L = vec(ang, elev), lut = shadeLut(hex2rgb(color), REAL);
+    const r = Math.min(W * 0.19, groundY * 0.27), hgt = r * 2.5, cx = W / 2, ey = r * 0.3;
+    const by = groundY - ey - 2, ty = by - hgt;
+    if (L[1] > 0.06) {
+      const off = clamp(-L[0] / L[1] * hgt * 0.9 * castLen(elev), -r * 4, r * 4);
+      g.save(); g.globalAlpha = zones ? 0.5 : 0.36;
+      const pts = [];
+      for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; pts.push([cx + Math.cos(a) * r, by + Math.sin(a) * ey]); }
+      pts.push([cx + off, by + ey * 0.2]);
+      poly(g, convexHull(pts), '#5c4678');
+      g.restore();
+      if (zones) label(g, 'Sombra proyectada', cx + off * 0.6, by + 2, clamp(cx + off * 0.6, 70, W - 70), groundY + 32);
+    }
+    const al = Math.atan2(r, hgt), ca = Math.cos(al), sa = Math.sin(al);
+    const rows = Math.ceil(hgt + ey);
+    for (let j = 0; j < rows; j++) {
+      const y = ty + j + 0.5;
+      let half;
+      if (y <= by) half = r * (y - ty) / hgt;
+      else half = r * Math.sqrt(Math.max(0, 1 - Math.pow((y - by) / ey, 2)));
+      if (half < 0.4) continue;
+      const cols = Math.max(2, Math.ceil(half * 2));
+      for (let i = 0; i < cols; i++) {
+        const u = (i + 0.5) / cols * 2 - 1;
+        const n = [ca * u, sa, ca * Math.sqrt(Math.max(0, 1 - u * u))];
+        const dif = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
+        const refl = Math.max(0, -dif) * 0.25;
+        let lvl;
+        if (zones) lvl = dif > 0.6 ? ZONE.luz : dif > 0.15 ? ZONE.medio : (refl > 0.06 && Math.abs(u) > 0.7 ? ZONE.reflejo : ZONE.propia);
+        else lvl = clamp(MID + (dif > 0 ? dif : dif * 0.5 + refl) * 40 - 14, 2, 60);
+        g.fillStyle = lutHex(lut, lvl);
+        g.fillRect(cx - half + i * (2 * half / cols), y - 0.5, 2 * half / cols + 0.6, 1.6);
+      }
+    }
+    g.strokeStyle = 'rgba(74,54,64,.55)'; g.lineWidth = 1.5; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(cx - r, by); g.lineTo(cx, ty); g.lineTo(cx + r, by); g.ellipse(cx, by, r, ey, 0, 0, Math.PI); g.stroke();
+    if (zones) {
+      const l2 = Math.hypot(L[0], L[1]) || 1, ux = L[0] / l2;
+      label(g, 'Luz', cx + ux * r * 0.3, ty + hgt * 0.62, cx + ux * r * 0.3 + (ux > 0 ? 60 : -60), ty + hgt * 0.42);
+      label(g, 'Sombra propia', cx - ux * r * 0.34, ty + hgt * 0.74, cx - ux * r * 0.34 + (ux > 0 ? -66 : 66), ty + hgt * 0.92);
+    }
+  }
+  function drawPyramid(sc, color, ang, elev, zones) {
+    const { g, W, groundY } = sc;
+    const L = vec(ang, elev), lut = shadeLut(hex2rgb(color), REAL);
+    const s = Math.min(W * 0.24, groundY * 0.34), cx = W / 2;
+    const dx = s * 0.9, dy = s * 0.36, hgt = s * 1.7;
+    const base = [cx, groundY - 4];
+    const B = [[base[0], base[1]], [base[0] + dx, base[1] - dy], [base[0], base[1] - 2 * dy], [base[0] - dx, base[1] - dy]];
+    const A = [cx, base[1] - dy - hgt];
+    if (L[1] > 0.06) {
+      const off = clamp(-L[0] / L[1] * hgt * 0.9 * castLen(elev), -s * 3.2, s * 3.2);
+      g.save(); g.globalAlpha = zones ? 0.5 : 0.38; poly(g, convexHull(B.concat([[cx + off, base[1] - dy]])), '#5c4678'); g.restore();
+      if (zones) label(g, 'Sombra proyectada', cx + off * 0.6, base[1] - dy * 0.6, clamp(cx + off * 0.6, 70, W - 70), groundY + 32);
+    }
+    const m = Math.hypot(0.62, 0.46, 0.62), nLeft = [-0.62 / m, 0.46 / m, 0.62 / m], nRight = [0.62 / m, 0.46 / m, 0.62 / m];
+    poly(g, [B[3], B[0], A], lutHex(lut, faceLevel(nLeft, L, zones)), 'rgba(74,54,64,.55)');
+    poly(g, [B[0], B[1], A], lutHex(lut, faceLevel(nRight, L, zones)), 'rgba(74,54,64,.55)');
+    if (zones) {
+      [[nLeft, [(B[3][0] + B[0][0] + A[0]) / 3, (B[3][1] + B[0][1] + A[1]) / 3 + 10], -66], [nRight, [(B[0][0] + B[1][0] + A[0]) / 3, (B[0][1] + B[1][1] + A[1]) / 3 + 10], 66]].forEach(([n, p, ox]) => {
+        const dif = n[0] * L[0] + n[1] * L[1] + n[2] * L[2];
+        label(g, dif > 0.6 ? 'Luz' : dif > 0.15 ? 'Tono medio' : 'Sombra propia', p[0], p[1], p[0] + ox, p[1] - 30);
+      });
+    }
+  }
+
+  /* ---------------- figuras propias (fotos) ----------------
+     Separa la figura del fondo (liso y claro idealmente), le calcula un volumen suave a partir de su silueta
+     y deja todo listo para iluminarla desde cualquier lado. */
+  async function figureFromImage(img) {
+    try { return await figureCut(img, 0); } catch (e) {
+      // ¿una hoja con marco? se intenta otra vez dejando fuera el borde de la foto
+      if (e && e.figure && e.message === 'fondo') return figureCut(img, 0.07);
+      throw e;
+    }
+  }
+  async function figureCut(img, inset) {
+    const fw = img.naturalWidth || img.width, fh = img.naturalHeight || img.height;
+    const ox = Math.round(fw * inset), oy = Math.round(fh * inset), iw = fw - 2 * ox, ih = fh - 2 * oy;
+    const k = Math.min(1, 300 / Math.max(iw, ih));
+    const w = Math.max(16, Math.round(iw * k)), h = Math.max(16, Math.round(ih * k)), N = w * h;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.drawImage(img, ox, oy, iw, ih, 0, 0, w, h);
+    const rgba = g.getImageData(0, 0, w, h).data;
+    let Lc = new Float32Array(N), Ac = new Float32Array(N), Bc = new Float32Array(N);
+    for (let i = 0, j = 0; i < N; i++, j += 4) {
+      const lab = rgb2lab([rgba[j] / 255, rgba[j + 1] / 255, rgba[j + 2] / 255]);
+      Lc[i] = lab[0]; Ac[i] = lab[1]; Bc[i] = lab[2];
+    }
+    Lc = boxBlur(Lc, w, h, 1); Ac = boxBlur(Ac, w, h, 1); Bc = boxBlur(Bc, w, h, 1);
+    await frame();
+    // color del fondo: el de las 4 esquinas, mezclado según la posición (aguanta una luz dispareja)
+    const cw = Math.max(3, Math.round(w * 0.1)), ch = Math.max(3, Math.round(h * 0.1));
+    const corner = (x0, y0) => {
+      const vals = [[], [], []];
+      for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) { const i = y * w + x; vals[0].push(Lc[i]); vals[1].push(Ac[i]); vals[2].push(Bc[i]); }
+      return vals.map(v => { v.sort((p, q) => p - q); return v[v.length >> 1]; });
+    };
+    const c00 = corner(0, 0), c10 = corner(w - cw, 0), c01 = corner(0, h - ch), c11 = corner(w - cw, h - ch);
+    const D = new Float32Array(N);
+    for (let y = 0; y < h; y++) {
+      const fy = y / (h - 1);
+      for (let x = 0; x < w; x++) {
+        const fx = x / (w - 1), i = y * w + x;
+        const bg = [0, 1, 2].map(c => (c00[c] * (1 - fx) + c10[c] * fx) * (1 - fy) + (c01[c] * (1 - fx) + c11[c] * fx) * fy);
+        D[i] = Math.hypot((Lc[i] - bg[0]) * 0.75, Ac[i] - bg[1], Bc[i] - bg[2]);
+      }
+    }
+    // tolerancia: según qué tan parejo es el borde de la foto
+    const ring = [];
+    for (let x = 0; x < w; x++) { ring.push(D[x], D[(h - 1) * w + x], D[w + x], D[(h - 2) * w + x]); }
+    for (let y = 0; y < h; y++) { ring.push(D[y * w], D[y * w + w - 1], D[y * w + 1], D[y * w + w - 2]); }
+    ring.sort((p, q) => p - q);
+    const tol = clamp(ring[Math.floor(ring.length * 0.9)] * 1.7 + 0.022, 0.045, 0.15);
+    // barrera: lo que no se parece al fondo, engordado un poco para cerrar huecos del contorno
+    const solid = new Float32Array(N);
+    for (let i = 0; i < N; i++) solid[i] = D[i] > tol ? 1 : 0;
+    const gapR = Math.max(1, Math.round(Math.min(w, h) * 0.008));
+    const wall = maxFilter(solid, w, h, gapR);
+    // el fondo es todo lo que se alcanza desde el borde de la foto sin cruzar la barrera
+    const bg = new Uint8Array(N), stack = new Int32Array(N);
+    let sp = 0;
+    const push = i => { if (!bg[i] && wall[i] < 0.5) { bg[i] = 1; stack[sp++] = i; } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (sp) {
+      const i = stack[--sp], x = i % w;
+      if (x > 0) push(i - 1);
+      if (x < w - 1) push(i + 1);
+      if (i >= w) push(i - w);
+      if (i < N - w) push(i + w);
+    }
+    // se devuelve al fondo la franja que se engordó
+    const bgF = new Float32Array(N);
+    for (let i = 0; i < N; i++) bgF[i] = bg[i];
+    const bgGrown = maxFilter(bgF, w, h, gapR);
+    const fig = new Uint8Array(N);
+    for (let i = 0; i < N; i++) fig[i] = bgGrown[i] > 0.5 && solid[i] < 0.5 ? 0 : (bg[i] ? 0 : 1);
+    await frame();
+    // quedarse con las piezas grandes
+    const comp = label8(fig, w, h);
+    const areas = new Float64Array(comp.count + 1);
+    for (let i = 0; i < N; i++) if (comp.lab[i]) areas[comp.lab[i]]++;
+    let big = 0;
+    for (let c = 1; c <= comp.count; c++) if (areas[c] > big) big = areas[c];
+    let area = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, onEdge = 0;
+    for (let i = 0; i < N; i++) {
+      if (fig[i] && areas[comp.lab[i]] < big * 0.06) fig[i] = 0;
+      if (!fig[i]) continue;
+      area++;
+      const x = i % w, y = (i - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      if (x === 0 || y === 0 || x === w - 1 || y === h - 1) onEdge++;
+    }
+    const frac = area / N;
+    if (frac < 0.025 || frac > 0.9 || x1 - x0 < 8 || y1 - y0 < 8) {
+      const err = new Error(frac > 0.9 ? 'fondo' : 'vacio');
+      err.figure = true;
+      throw err;
+    }
+    // volumen: una "almohadita" grande que sube desde el borde de la silueta
+    const dist = chamfer(i => fig[i] === 0, w, h).d;
+    const R = clamp(Math.min(x1 - x0, y1 - y0) * 0.3, 6, 70);
+    const hf = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const t = Math.min(1, dist[i] / R); hf[i] = fig[i] ? R * (1 - (1 - t) * (1 - t)) : 0; }
+    const hs = boxBlur(boxBlur(hf, w, h, 2), w, h, 2);
+    const nx = new Float32Array(N), ny = new Float32Array(N), nz = new Float32Array(N);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const gx = (hs[y * w + Math.min(w - 1, x + 1)] - hs[y * w + Math.max(0, x - 1)]) / 2;
+        const gy = (hs[Math.min(h - 1, y + 1) * w + x] - hs[Math.max(0, y - 1) * w + x]) / 2;
+        const inv = 1 / Math.hypot(gx, gy, 1);
+        nx[i] = -gx * inv; ny[i] = -gy * inv; nz[i] = inv;
+      }
+    }
+    // silueta con el borde suavecito
+    const figF = new Float32Array(N);
+    for (let i = 0; i < N; i++) figF[i] = fig[i];
+    const alpha = boxBlur(figF, w, h, 1);
+    const mk = document.createElement('canvas');
+    mk.width = w; mk.height = h;
+    const mg = mk.getContext('2d'), mi = mg.createImageData(w, h);
+    for (let i = 0; i < N; i++) mi.data[i * 4 + 3] = 255 * smooth(0.25, 0.75, alpha[i]);
+    mg.putImageData(mi, 0, 0);
+    return { custom: true, w, h, N, rgba, fig, alpha, nx, ny, nz, maskCv: mk, figBox: [x0, y0, x1 + 1 - x0, y1 + 1 - y0], edge: onEdge / (2 * (w + h)), shadeCache: new Map() };
+  }
+  function figureShade(f, ang, elev) {
+    const key = Math.round(ang) + ':' + Math.round(elev);
+    if (f.shadeCache.has(key)) return f.shadeCache.get(key);
+    const t = ang * DEG, e = elev * DEG;
+    const L = [Math.cos(t) * Math.cos(e), -Math.sin(t) * Math.cos(e), Math.sin(e)]; // en la imagen, y crece hacia abajo
+    const Hv = [L[0], L[1], L[2] + 1], hn = Math.hypot(Hv[0], Hv[1], Hv[2]);
+    Hv[0] /= hn; Hv[1] /= hn; Hv[2] /= hn;
+    const s0 = L[2], form = new Float32Array(f.N), spec = new Float32Array(f.N);
+    let best = -2, bi = 0;
+    for (let i = 0; i < f.N; i++) {
+      const s = f.nx[i] * L[0] + f.ny[i] * L[1] + f.nz[i] * L[2];
+      form[i] = s < s0 ? Math.max(-1, (s - s0) / Math.max(0.15, s0)) : Math.min(1, (s - s0) / Math.max(0.15, 1 - s0));
+      spec[i] = f.nx[i] * Hv[0] + f.ny[i] * Hv[1] + f.nz[i] * Hv[2];
+      if (f.fig[i] && f.alpha[i] > 0.98 && spec[i] > best) { best = spec[i]; bi = i; }
+    }
+    const res = { form, spec, hx: bi % f.w, hy: (bi - bi % f.w) / f.w };
+    if (f.shadeCache.size > 6) f.shadeCache.delete(f.shadeCache.keys().next().value);
+    f.shadeCache.set(key, res);
+    return res;
+  }
+  /* el color de cada punto de la figura cuando está en sombra: más oscuro y corrido hacia el lila (kawaii)
+     o hacia el azul-violeta (realista), sin volverse gris. Se calcula una sola vez por estilo. */
+  function figureShadowColors(f, kawaii) {
+    const key = kawaii ? 'shK' : 'shR';
+    if (f[key]) return f[key];
+    const out = new Uint8ClampedArray(f.N * 3), src = f.rgba;
+    const target = kawaii ? KAWAII_HUE : COOL, drop = kawaii ? 0.13 : 0.24, turn = kawaii ? 0.3 : 0.24;
+    for (let i = 0, j = 0; i < f.N; i++, j += 4) {
+      if (!f.fig[i]) continue;
+      const lab = rgb2lab([src[j] / 255, src[j + 1] / 255, src[j + 2] / 255]);
+      const C = Math.hypot(lab[1], lab[2]), H = Math.atan2(lab[2], lab[1]);
+      const h = rotToward(C < 0.02 ? target : H, target, turn), c = C * 1.12 + 0.03;
+      const rgb = lab2rgb([clamp(lab[0] - drop * (0.55 + 0.45 * lab[0]), 0.05, 1), c * Math.cos(h), c * Math.sin(h)]);
+      out[i * 3] = rgb[0] * 255; out[i * 3 + 1] = rgb[1] * 255; out[i * 3 + 2] = rgb[2] * 255;
+    }
+    f[key] = out;
+    return out;
+  }
+  /* pinta la sombra encima de la foto: una medialuna suave (kawaii) o gradual y más marcada (realista) */
+  function paintFigure(f, sh, zones, kawaii, out) {
+    const d = out.data, src = f.rgba, st = SCENE, w = f.w, dark = figureShadowColors(f, kawaii);
+    const hr = Math.max(4, Math.min(f.figBox[2], f.figBox[3]) * 0.1);
+    for (let i = 0, j = 0; i < f.N; i++, j += 4) {
+      let r = src[j], g = src[j + 1], b = src[j + 2];
+      if (f.fig[i]) {
+        const s = kawaii ? smooth(st.celLo, st.celHi + 0.1, -sh.form[i]) : smooth(-0.35, 0.95, -sh.form[i]);
+        const k = i * 3;
+        r += (dark[k] - r) * s; g += (dark[k + 1] - g) * s; b += (dark[k + 2] - b) * s;
+        const x = i % w, y = (i - x) / w;
+        if (zones && s > 0.3 && ((x + y) % 6) < 2) { r *= 0.9; g *= 0.88; b *= 0.94; }
+        const q = smooth(st.hlLo - 0.01, st.hlHi, sh.spec[i]) * (kawaii ? 0.8 : 0.5) * (1 - s) * (1 - smooth(0.6, 1.3, Math.hypot(x - sh.hx, y - sh.hy) / hr));
+        if (q > 0) { r += (255 - r) * q; g += (255 - g) * q; b += (255 - b) * q; }
+      }
+      d[j] = r; d[j + 1] = g; d[j + 2] = b; d[j + 3] = 255 * smooth(0.25, 0.75, f.alpha[i]);
+    }
+  }
+  function drawFigure(sc, f, ang, elev, zones, kawaii) {
+    const { g } = sc;
+    const L = vec(ang, elev);
+    const [bx, by, bw, bh] = f.figBox;
+    const P = placeFigure(sc, bw, bh, bh > bw * 1.15);
+    const cast = castShape(sc, f.maskCv, f.figBox, P.x0, P.y0, P.wid, P.hgt, L, kawaii, elev);
+    const sh = figureShade(f, ang, elev);
+    const cv = document.createElement('canvas');
+    cv.width = f.w; cv.height = f.h;
+    const cg = cv.getContext('2d'), img = cg.createImageData(f.w, f.h);
+    paintFigure(f, sh, zones, kawaii, img);
+    cg.putImageData(img, 0, 0);
+    g.save(); g.imageSmoothingEnabled = true;
+    g.drawImage(cv, bx, by, bw, bh, P.x0, P.y0, P.wid, P.hgt);
+    g.restore();
+    if (zones) figureLabels(sc, P, L, cast, kawaii);
+  }
+
+  /* style: 'kawaii' | 'real'; fig: una figura propia ya preparada con figureFromImage (opcional) */
+  async function scene(canvas, shape, ang, elev, zones, color, style, fig) {
     const kawaii = style !== 'real';
-    const raster = kawaii && (SHAPE_SVG[shape] || shape === 'bunny' || shape === 'bear');
+    const raster = !fig && kawaii && (SHAPE_SVG[shape] || shape === 'bunny' || shape === 'bear');
     // primero se prepara la figura (la primera vez tarda un poquito) y recién entonces se borra el dibujo anterior
     const an = raster ? await rasterAnalysis(shape) : null;
     const sc = sceneSetup(canvas, kawaii);
     const col = color || '#F49AC1';
-    if (!kawaii && shape === 'cube') drawCube(sc, col, ang, elev, zones);
+    if (fig) drawFigure(sc, fig, ang, elev, zones, kawaii);
+    else if (shape === 'empty') { /* escena vacía: solo el suelo y el sol */ }
+    else if (!kawaii && shape === 'cube') drawCube(sc, col, ang, elev, zones);
     else if (!kawaii && shape === 'cylinder') drawCylinder(sc, col, ang, elev, zones);
+    else if (!kawaii && shape === 'cone') drawCone(sc, col, ang, elev, zones);
+    else if (!kawaii && shape === 'pyramid') drawPyramid(sc, col, ang, elev, zones);
+    else if (!kawaii && shape === 'egg') drawEgg(sc, col, ang, elev, zones);
+    else if (!kawaii && shape === 'torus') drawTorus(sc, col, ang, elev, zones);
     else if (!kawaii) drawSphere(sc, col, ang, elev, zones);
     else if (raster) drawRaster(sc, an, shape, ang, elev, zones);
     else drawSphereKawaii(sc, col, ang, elev, zones);
@@ -1315,7 +1818,9 @@
   }
 
   window.Art = {
-    loadImage, analyze, shading, ideas, guide, lightName, scene, regionAt, recolor, repaint,
+    VERSION: 2, // cambia cuando cambian las paletas o el reparto de colores (los retoques guardados dejan de calzar)
+    loadImage, analyze, shading, ideas, guide, lightName, scene, regionAt, recolor, repaint, figureFromImage,
     shadeHex, STYLES, SCENE, PALETTES, rgb2lab, hex2rgb, mulberry32,
+    util: { clamp, smooth, frame, boxBlur, maxFilter, dilate, label8, labelRegions, chamfer, rgb2lab, lab2rgb, toHex, convexHull },
   };
 })();
